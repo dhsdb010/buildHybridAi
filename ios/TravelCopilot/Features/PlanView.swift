@@ -216,12 +216,12 @@ struct PlanView: View {
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
         .background(MTA.raised, in: .capsule)
-        ChatAI("Hi \(ListFormatter.localizedString(byJoining: room.members.map(\.name))))! Where would you like to go? Or shall I suggest a few places?")
+        ChatAI("Hi \(ListFormatter.localizedString(byJoining: room.members.map(\.name)))! Where would you all like to go? Or shall I suggest a few places?")
       } else {
         ChatAI("Hi! Where would you like to go? Or shall I suggest a few places?")
       }
       FlowLayout {
-        QuickChip(text: "Suggest for me", selected: s.brief.country == nil && s.brief.typed.isEmpty) {
+        QuickChip(text: room == nil ? "Suggest for me" : "Suggest for us", selected: s.brief.country == nil && s.brief.typed.isEmpty) {
           s.brief.country = nil; s.brief.typed = ""
         }
         ForEach(s.countries.prefix(8)) { c in
@@ -241,7 +241,8 @@ struct PlanView: View {
 
   private var memoriesStep: some View {
     VStack(alignment: .leading, spacing: 16) {
-      ChatAI("Show me a trip you loved. Add a few photos and tell me what made it special.")
+      ChatAI(room == nil ? "Show me a trip you loved. Add a few photos and tell me what made it special."
+             : "Show me a trip one of you loved. Add a few photos and tell me what made it special.")
       photoStrip
       if s.readingPhotos {
         BlueTyping(caption: "Reading your photos on this iPhone")
@@ -299,7 +300,8 @@ struct PlanView: View {
     VStack(alignment: .leading, spacing: 16) {
       ChatAI(s.brief.photoLabels.isEmpty && s.brief.memory.isEmpty
              ? "Anything you don't enjoy on a trip?"
-             : "People who love what you love often dislike these. Any of them for you?")
+             : room == nil ? "People who love what you love often dislike these. Any of them for you?"
+                          : "People who love what you love often dislike these. Any of them for your group?")
       FlowLayout {
         ForEach(s.avoidOptions + s.brief.dislikes.filter { !s.avoidOptions.contains($0) }, id: \.self) { d in
           QuickChip(text: d, selected: s.brief.dislikes.contains(d)) {
@@ -397,7 +399,7 @@ struct PlanView: View {
       Rectangle().fill(MTA.subtle).frame(height: 1)
       CostLine(label: "Total", value: idea.totalCost, total: true)
       if let max = s.brief.budget, idea.totalHigh > max {
-        Text("Over your \(PlanBudget.label(max)) budget").mta(.body2).foregroundStyle(MTA.urgent)
+        Text("Over your \(PlanBudget.label(max)) per-person budget").mta(.body2).foregroundStyle(MTA.urgent)
       }
       Text("Estimate from typical prices, not live fares.").mta(.body2).foregroundStyle(MTA.text2)
     }
@@ -485,8 +487,8 @@ struct PlanView: View {
                 url: PlanService.hotelURL(name: s.hotel?.name ?? idea.base, city: idea.city, start: s.brief.start, end: s.brief.end,
                                           adults: s.brief.travelers),
                 booked: stay != nil)
-        BookRow(systemImage: "fork.knife", title: "\(s.kept.count) place\(s.kept.count == 1 ? "" : "s") to eat & see",
-                detail: "Est. \(idea.foodCost) + \(idea.seeCost) · no booking needed", url: nil)
+        BookRow(systemImage: "fork.knife", title: s.kept.isEmpty ? "Food & sights" : "\(s.kept.count) place\(s.kept.count == 1 ? "" : "s") to eat & see",
+                detail: (s.kept.isEmpty ? "Pick as you go · " : "") + "Est. \(idea.foodCost) + \(idea.seeCost) · no booking needed", url: nil)
         OutlineCard(stroke: MTA.border) {
           CostLine(label: "Booked", value: "\([flight, stay].compactMap { $0 }.count) of 2")
           CostLine(label: s.brief.travelers == 1 ? "Trip total (est.)" : "Per person (est.)", value: idea.totalCost, total: true)
@@ -494,7 +496,7 @@ struct PlanView: View {
             CostLine(label: "For all \(s.brief.travelers) (est.)", value: "up to ~\(PlanBudget.label(idea.totalHigh * s.brief.travelers))")
           }
           if let max = s.brief.budget {
-            Text(idea.totalHigh <= max ? "Within your \(PlanBudget.label(max)) budget" : "Over your \(PlanBudget.label(max)) budget")
+            Text(idea.totalHigh <= max ? "Within your \(PlanBudget.label(max)) per-person budget" : "Over your \(PlanBudget.label(max)) per-person budget")
               .mta(.body2).foregroundStyle(idea.totalHigh <= max ? MTA.onTrack : MTA.urgent)
           }
         }
@@ -534,8 +536,13 @@ struct PlanView: View {
     switch s.step {
     case .brief: return StepAction(title: "Next") { s.step = .memories }
     case .memories:
-      return StepAction(title: s.brief.memory.isEmpty && s.brief.photoLabels.isEmpty ? "Skip" : "Next",
-                        enabled: !s.loading && !s.readingPhotos) { Task { await suggestAvoid() } }
+      let typed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+      return StepAction(title: s.brief.memory.isEmpty && s.brief.photoLabels.isEmpty && typed.isEmpty ? "Skip" : "Next",
+                        enabled: !s.loading && !s.readingPhotos) {
+        // A typed answer that wasn't sent yet still counts.
+        if !typed.isEmpty { send() }
+        Task { await suggestAvoid() }
+      }
     case .avoid: return StepAction(title: "Next: pick dates", enabled: !s.loading) { s.step = .when }
     case .when: return StepAction(title: "Use these dates") { s.ideas = []; s.step = .destination }
     case .destination:
@@ -878,7 +885,12 @@ struct PlanView: View {
   private func shareToRoom() async {
     guard let room else { return }
     sharing = true; defer { sharing = false }
-    let drafts = PlanService.sharedStops(brief: s.brief, outline: s.outline, stops: s.dayStops, hotel: s.hotel, kept: s.kept)
+    // Find the hotel on the map first, so it gets a pin in the shared plan.
+    var hotel = s.hotel
+    if let h = hotel, h.latitude == nil, let hit = await MapService.search("\(h.name) \(s.idea?.city ?? "")") {
+      hotel?.latitude = hit.latitude; hotel?.longitude = hit.longitude
+    }
+    let drafts = PlanService.sharedStops(brief: s.brief, outline: s.outline, stops: s.dayStops, hotel: hotel, kept: s.kept)
     guard await social.sharePlan(drafts, in: room) else { s.error = social.error ?? "Couldn't share the plan. Try again."; return }
     if keepMine { await save() }
     onClose()

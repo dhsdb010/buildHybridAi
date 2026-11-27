@@ -28,8 +28,7 @@ struct SharedPlanView: View {
   }
   /// The city for Add a stop: "Tokyo · Dec 2–4" → "Tokyo", "Tokyo trip" → "Tokyo".
   private var city: String {
-    let t = room?.tripTitle?.components(separatedBy: " · ").first ?? room?.name ?? ""
-    return t.replacingOccurrences(of: " trip", with: "")
+    room?.tripTitle?.components(separatedBy: " · ").first ?? ""
   }
 
   var body: some View {
@@ -43,7 +42,10 @@ struct SharedPlanView: View {
     }
     .scrollIndicators(.hidden)
     .background(MTA.surface)
-    .navigationTitle(selected.map { "\(city) · Day \((days.firstIndex(of: $0) ?? 0) + 1)" } ?? "Shared plan")
+    .navigationTitle(selected.map { d in
+      let n = "Day \((days.firstIndex(of: d) ?? 0) + 1)"
+      return city.isEmpty ? n : "\(city) · \(n)"
+    } ?? "Shared plan")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.hidden, for: .tabBar)
     .sheet(item: $editing) { p in

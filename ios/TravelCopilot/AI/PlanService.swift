@@ -578,12 +578,8 @@ extension PlanService {
     var out: [SharedStop.Draft] = []
     if let hotel { out.append(.init(date: at(0, 15), title: hotel.name, detail: "Check in · \(hotel.area)", kind: "Stay",
                                     latitude: hotel.latitude, longitude: hotel.longitude)) }
-    for (i, d) in outline.enumerated() {
-      guard let dayStops = stops[i], !dayStops.isEmpty else {
-        out.append(.init(date: at(i, 9), title: d.title, detail: d.area, kind: ""))
-        continue
-      }
-      for st in dayStops {
+    for (i, _) in outline.enumerated() {
+      for st in stops[i] ?? [] {
         out.append(.init(date: st.time, title: st.name, detail: st.why, kind: st.kind, latitude: st.latitude, longitude: st.longitude,
                          cost: st.cost, note: st.note, address: st.address))
       }
@@ -596,6 +592,11 @@ extension PlanService {
       else { date = at(day, 10 + 3 * (kept.filter { $0.kind == .sight && $0.day == day }.firstIndex(of: p) ?? 0)) }
       out.append(.init(date: date, title: p.name, detail: p.why, kind: p.kind == .food ? "Food" : "See",
                        latitude: p.latitude, longitude: p.longitude))
+    }
+    // A day with nothing on it keeps its theme as one "Idea" line, so the day still shows in the
+    // shared plan; days with real stops don't get a made-up 09:00 stop.
+    for (i, d) in outline.enumerated() where !out.contains(where: { cal.isDate($0.date, inSameDayAs: at(i, 9)) }) {
+      out.append(.init(date: at(i, 9), title: d.title, detail: d.area, kind: "Idea"))
     }
     return out.sorted { $0.date < $1.date }
   }

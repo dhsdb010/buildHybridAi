@@ -318,10 +318,37 @@ struct HomeView: View {
     .accessibilityLabel("Trip progress \(Int(fraction * 100)) percent")
   }
 
+  /// A plan from the planner that isn't booked yet: shown on Home so it doesn't look lost.
+  private func plannedCard(_ start: Date, _ end: Date) -> some View {
+    let cal = TripTimeline.calendar
+    let days = (cal.dateComponents([.day], from: cal.startOfDay(for: start), to: cal.startOfDay(for: end)).day ?? 0) + 1
+    let sameMonth = cal.isDate(start, equalTo: end, toGranularity: .month)
+    let range = start.formatted(.dateTime.month(.abbreviated).day()) + "–"
+      + (sameMonth ? end.formatted(.dateTime.day()) : end.formatted(.dateTime.month(.abbreviated).day()))
+    return Button { router.tab = .trip } label: {
+      VStack(alignment: .leading, spacing: 8) {
+        MTALabel("Planned · not booked yet")
+        Text("\(range) · \(days) \(days == 1 ? "day" : "days")").mta(.headline).foregroundStyle(MTA.text)
+        Text(plans.prefix(3).map(\.title).joined(separator: " · ")).mta(.body2).foregroundStyle(MTA.text2).lineLimit(2)
+        HStack(spacing: 6) {
+          Text("See the plan").mta(.button2)
+          Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+        }
+        .foregroundStyle(MTA.accent).padding(.top, 2)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(16)
+      .background(MTA.raised, in: .rect(cornerRadius: 16))
+    }
+    .buttonStyle(.plain)
+    .padding(.bottom, 8)
+  }
+
   private var emptyState: some View {
     VStack(alignment: .leading, spacing: 18) {
-      MTALabel("No trip yet")
-      Text("Start your trip here").mta(.displayMedium).foregroundStyle(MTA.text)
+      if let first = plans.first, let last = plans.last { plannedCard(first.start, last.start) }
+      MTALabel(plans.isEmpty ? "No trip yet" : "Booked it?")
+      Text(plans.isEmpty ? "Start your trip here" : "Add your bookings").mta(.displayMedium).foregroundStyle(MTA.text)
       Text("Already booked? Add it once on Wi-Fi, then it works with no signal.")
         .mta(.body1).foregroundStyle(MTA.text2).fixedSize(horizontal: false, vertical: true)
       Button { router.tab = .prepare } label: {

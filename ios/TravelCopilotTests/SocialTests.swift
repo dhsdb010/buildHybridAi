@@ -177,6 +177,16 @@ import Testing
     #expect(cal.component(.day, from: drafts[2].date) == 4)
   }
 
+  @Test @MainActor func daysWithStopsGetNoMadeUpThemeStop() {
+    let brief = PlanBrief(start: at(2, 0), end: at(3, 0))
+    let outline = [DayIdea(title: "Arrive · Nakasu", area: "Nakasu"), DayIdea(title: "Canals", area: "Hakata")]
+    let hotel = PlanPlace(kind: .hotel, name: "Toho Hotel", area: "Nakasu", why: "", mapsURL: nil, placeID: nil)
+    let drafts = PlanService.sharedStops(brief: brief, outline: outline, hotel: hotel, kept: [])
+    // Day 1 has the hotel, so its theme isn't added as a fake 09:00 stop; Day 2 keeps its theme as an idea.
+    #expect(drafts.map(\.title) == ["Toho Hotel", "Canals"])
+    #expect(drafts[1].kind == "Idea")
+  }
+
   @Test func blueSeesTheSharedPlan() {
     let room = TripRoom(id: "r", name: "Tokyo trip", owner: "me", members: [.init(id: "me", name: "Alex", handle: "alex_k", role: .owner)],
                         tripTitle: nil, friendsCanEdit: true, createdAt: Date())

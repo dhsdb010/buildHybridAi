@@ -8,6 +8,7 @@ struct WelcomeView: View {
   @Environment(AuthService.self) private var auth
   @Environment(\.dismiss) private var dismiss
   @AppStorage("onboarded") private var onboarded = false
+  @Query private var plans: [TripPlan]
   @AppStorage("signInSeen") private var signInSeen = false
   @State private var page = 0          // 0 welcome · 3 booked yet? · 1 bookings · 2 building
   @State private var showPlan = false
@@ -38,7 +39,11 @@ struct WelcomeView: View {
     .animation(.snappy, value: page)
     .animation(.snappy, value: signInSeen)
     .fullScreenCover(isPresented: $showPlan) {
-      PlanView(onBooked: { showPlan = false; page = 1 }, onClose: { showPlan = false })
+      PlanView(onBooked: { showPlan = false; page = 1 }, onClose: {
+        showPlan = false
+        // "Book later" saved a plan: go to Home and show it there, not back to "Have you booked?".
+        if !plans.isEmpty { finish() }
+      })
     }
     .sheet(isPresented: $signInGate) {
       SignInView(onDone: { signInGate = false; showPlan = true }, required: true)

@@ -229,6 +229,7 @@ struct OptionCard: View {
         Button(action: onKeep) {
           Label(kept ? "Kept" : "Keep", systemImage: kept ? "checkmark" : "plus")
             .labelStyle(.titleAndIcon).mta(.button2).foregroundStyle(MTA.onColor)
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, 16).padding(.vertical, 8)
             .background(kept ? MTA.onTrack : MTA.accent, in: .capsule)
         }

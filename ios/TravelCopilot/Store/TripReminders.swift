@@ -43,7 +43,8 @@ enum TripReminders {
     let center = UNUserNotificationCenter.current()
     let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("trip-") }
     center.removePendingNotificationRequests(withIdentifiers: pending)
-    guard enabled else { return }
+    // Ask for permission only once there's something to remind about, not on first launch.
+    guard enabled, events.contains(where: { $0.date > now }) else { return }
     guard (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) == true else { return }
 
     center.setNotificationCategories(categories)

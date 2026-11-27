@@ -54,9 +54,17 @@ enum MapService {
       }
     }
     let hotel = (existing + added).first { $0.kind == "hotel" && !$0.isDeleted }
-    for plan in plans where !plan.title.isEmpty {
+    // Only the traveler's own plans get looked up. Planner suggestions already saved their real places;
+    // their day themes ("Historic temples and local streets") aren't places and must not land on the map.
+    for plan in plans where !plan.title.isEmpty && plan.source != "suggested" && plan.latitude == nil {
       let city = hotel.map { " near \($0.address)" } ?? ""
+      let before = added.count
       await add(plan.title, kind: "plan", queries: [plan.title + city, plan.title], source: "you")
+      // A match far from the hotel is another place with the same name: drop it.
+      if added.count > before, let a = anchor, let p = added.last,
+         PlaceFacts.meters(a.latitude, a.longitude, p.latitude, p.longitude) > 40_000 {
+        context.delete(p); added.removeLast()
+      }
     }
     try? context.save()
     return added

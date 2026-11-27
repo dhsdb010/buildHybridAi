@@ -25,14 +25,15 @@ struct TripView: View {
 
   var body: some View {
     let events = TripTimeline.events(items: items, plans: plans)
-    let range = TripTimeline.range(events)
+    // Booked dates first; a plan that isn't booked yet still gets its days.
+    let range = TripTimeline.range(events) ?? planRange
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           MTASegmented(options: ["List", "Spend", "Calendar"], selection: $mode)
           if mode == 1 {
             SpendContent(dayLine: dayLine(range))
-          } else if items.isEmpty {
+          } else if items.isEmpty && plans.isEmpty {
             emptyState
           } else if mode == 0 {
             listContent(events: events, range: range)
@@ -92,7 +93,14 @@ struct TripView: View {
       Text("\(place) trip").mta(.displayMedium).foregroundStyle(MTA.text)
       dayStrip(range: range)
     }
-    MTALabel(todayTitle(range: range))
+    if items.isEmpty {
+      MTALabel("Planned · not booked yet")
+      Text("Tap a day to see its stops. Paste your confirmations in Prepare once you've booked.")
+        .mta(.body2).foregroundStyle(MTA.text2).fixedSize(horizontal: false, vertical: true)
+      Button("Add my bookings") { router.tab = .prepare }.buttonStyle(.mtaSecondary)
+    } else {
+      MTALabel(todayTitle(range: range))
+    }
     ForEach(items) { item in
       VaultCardView(item: item, status: status(of: item)) { taxiItem = item }
         .contextMenu { Button("Delete", systemImage: "trash", role: .destructive) { context.delete(item) } }
@@ -115,6 +123,11 @@ struct TripView: View {
         }
       }
     }
+  }
+
+  private var planRange: ClosedRange<Date>? {
+    guard let first = plans.first?.start, let last = plans.last?.start else { return nil }
+    return TripTimeline.calendar.startOfDay(for: first)...TripTimeline.calendar.startOfDay(for: last)
   }
 
   private func dayStrip(range: ClosedRange<Date>) -> some View {
@@ -201,7 +214,7 @@ struct TripView: View {
   private func dayNumber(_ d: Date) -> String { "\(TripTimeline.calendar.component(.day, from: d))" }
 
   private func rangeTitle(_ r: ClosedRange<Date>) -> String {
-    "\(r.lowerBound.formatted(.dateTime.month(.abbreviated).day())) – \(r.upperBound.formatted(.dateTime.month(.abbreviated).day())) · \(place)"
+    "\(r.lowerBound.formatted(.dateTime.month(.abbreviated).day())) – \(r.upperBound.formatted(.dateTime.month(.abbreviated).day()))\(pack.map { " · \($0.countryName)" } ?? "")"
   }
 
   private func todayTitle(range: ClosedRange<Date>?) -> String {
