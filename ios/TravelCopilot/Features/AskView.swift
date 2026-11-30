@@ -320,6 +320,10 @@ struct AskView: View {
           Label("Waiting for a connection", systemImage: "icloud.slash").mta(.body2).fontWeight(.semibold).foregroundStyle(MTA.obstacle)
           Text(m.text).mta(.body1)
         default:
+          if m.note.hasPrefix("Live Look") {
+            Label(m.note, systemImage: "camera.viewfinder").mta(.body2).fontWeight(.semibold)
+              .foregroundStyle(m.note.hasSuffix("Gemini Live") ? MTA.accent : MTA.onTrack)
+          }
           Text(m.text).mta(.body1)
         }
         linkButton(m.link)

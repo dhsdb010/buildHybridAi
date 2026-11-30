@@ -188,6 +188,8 @@ final class LiveLookSession {
 
   private func receive(_ session: LiveSession) async {
     var youTurn = "", blueTurn = ""
+    // From the end of what you said (last words heard) to Blue's first words: the answer's latency.
+    var heardAt: ContinuousClock.Instant?, repliedAt: ContinuousClock.Instant?
     do {
       for try await message in session.responses {
         Self.log("recv: \(Self.describe(message))")
@@ -199,8 +201,10 @@ final class LiveLookSession {
         if let t = content.inputAudioTranscription?.text, !t.isEmpty {
           if !blueTurn.isEmpty { youTurn = ""; blueTurn = ""; blue = "" }
           youTurn += t; you = youTurn.trimmingCharacters(in: .whitespaces)
+          heardAt = .now
         }
         if let t = content.outputAudioTranscription?.text, !t.isEmpty {
+          if blueTurn.isEmpty { repliedAt = .now }
           blueTurn += t; blue = blueTurn.trimmingCharacters(in: .whitespaces)
         }
         for part in content.modelTurn?.parts ?? [] {
@@ -209,7 +213,9 @@ final class LiveLookSession {
         if content.isTurnComplete {
           turns += 1
           save(you: youTurn, blue: blueTurn, route: "Gemini Live")
-          youTurn = ""; blueTurn = ""
+          let ms = heardAt.flatMap { h in repliedAt.map { max(0, ($0 - h).milliseconds) } } ?? 0
+          logAnswer(you: youTurn, blue: blueTurn, latencyMs: ms, interrupted: content.wasInterrupted)
+          youTurn = ""; blueTurn = ""; heardAt = nil; repliedAt = nil
           phase = .listening
         }
       }
@@ -347,6 +353,17 @@ final class LiveLookSession {
     if d.contains("403") || d.localizedCaseInsensitiveContains("permission") { return "Live API not enabled for this project" }
     if d.contains("429") || d.localizedCaseInsensitiveContains("quota") { return "over quota" }
     return String(error.localizedDescription.prefix(80))
+  }
+
+  /// Each Live answer gets its own line in the Routing Log: what you asked, what Blue said, how fast.
+  private func logAnswer(you: String, blue: String, latencyMs: Int, interrupted: Bool) {
+    let y = you.trimmingCharacters(in: .whitespacesAndNewlines), b = blue.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !y.isEmpty || !b.isEmpty else { return }
+    ai.logLive("Live Look · voice answer",
+               reason: "Gemini Live heard your voice and saw \(framesSent) camera frame\(framesSent == 1 ? "" : "s") so far\(interrupted ? "; cut off" : "")",
+               latencyMs: latencyMs,
+               note: LiveLook.logNote(you: y, blue: b),
+               detail: "You: \(y.isEmpty ? "(nothing heard)" : y)\nBlue: \(b.isEmpty ? "(no words)" : b)")
   }
 
   /// Each Live answer also goes into the chat with Blue.

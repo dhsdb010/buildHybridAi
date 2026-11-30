@@ -48,6 +48,12 @@ enum LiveLook {
     return min(1, log10(rms / 60) / 2)
   }
 
+  /// The Log's one-line summary of a voice answer: "“Which is cheapest?” → Kikurage, ¥120…".
+  static func logNote(you: String, blue: String, limit: Int = 90) -> String {
+    let b = blue.count > limit ? String(blue.prefix(limit)).trimmingCharacters(in: .whitespaces) + "…" : blue
+    return you.isEmpty ? b : "“\(you)” → \(b)"
+  }
+
   /// "2:00", "0:15".
   static func timeLabel(_ seconds: Int) -> String {
     let s = max(0, seconds)

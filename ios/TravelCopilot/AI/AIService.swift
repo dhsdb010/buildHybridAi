@@ -150,6 +150,14 @@ final class AIService {
     try? context.save()
   }
 
+  /// One Gemini Live answer: it ran in the cloud, outside `generate`, so it's logged here.
+  func logLive(_ task: String, reason: String, latencyMs: Int, note: String?, detail: String?) {
+    log(task, .open, reason: reason, outcome: "ok",
+        meta: AIMeta(route: .cloudOnly, source: .inCloud, latencyMs: latencyMs), detail: detail)
+    lastEntry?.note = note
+    try? context.save()
+  }
+
   func note(_ task: String, _ kind: TaskKind, reason: String, outcome: String, note: String? = nil) {
     log(task, kind, reason: reason, outcome: outcome)
     lastEntry?.note = note

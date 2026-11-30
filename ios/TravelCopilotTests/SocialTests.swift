@@ -301,3 +301,12 @@ struct LiveLookMeterTests {
     #expect(abs(LiveLook.rms(data) - 1000) < 0.5)
   }
 }
+
+@Suite("Live Look log")
+struct LiveLookLogTests {
+  @Test func noteQuotesTheQuestionAndShortensTheAnswer() {
+    #expect(LiveLook.logNote(you: "Which is cheapest?", blue: "Kikurage, ¥120.") == "“Which is cheapest?” → Kikurage, ¥120.")
+    let long = String(repeating: "a", count: 200)
+    #expect(LiveLook.logNote(you: "", blue: long).count == 91)
+  }
+}
