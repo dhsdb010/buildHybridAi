@@ -1,6 +1,6 @@
 # Travel Copilot privacy policy
 
-Effective November 20, 2026
+Effective November 30, 2026
 
 Travel Copilot is a travel app for iPhone. This policy explains what the app keeps on your iPhone, what it sends to other services and why, and the choices you have.
 
@@ -32,6 +32,7 @@ Travel Copilot uses Firebase AI Logic, a Google service, to send requests to Goo
 | Catch-up | Answers and translations that were made offline, so they can be checked and improved once you are back online. |
 | Files you add to the planner | A short summary request with the file's text, when your iPhone can't summarize it on the device (Apple Intelligence is used first). A booking confirmation you choose to add is read the same way as in Prepare. |
 | Emergency card | The allergies, conditions and medicines you typed on your card that are not in the app's built-in list, so they can be translated once into the destination's language. Medicines imported from Apple Health are never sent; they stay in English on the card. |
+| Live Look | While a Live Look session is open and you're online: your voice, and about one camera frame a second (up to 768 pixels), streamed to Gemini Live so Blue can answer out loud. Also the trip's country and hotel name. Nothing is sent once you close it. If the camera sees what looks like a passport or ID card, frames stop until it's out of view. Offline, Live Look reads the text on the iPhone and sends nothing. |
 | Trip planner | What you tell the planner, the taste words read from your photos (never the photos), dates, number of travelers and budget, and the destination city and area. Place suggestions use Grounding with Google Maps, which receives the city's map location, not your own location. |
 
 Google processes these requests under the [Gemini API terms](https://ai.google.dev/gemini-api/terms) and the [Firebase terms](https://firebase.google.com/terms). Under those terms, Google may use content sent to free-of-charge Gemini services to improve its products. Don't put information in the app that you don't want sent to Google for these features.
@@ -63,8 +64,8 @@ Deleting your account removes your @ID, friends, requests, invites and blocked l
 
 - **Location (while using the app).** It shows where you are on your saved trip map. Your location is used on the iPhone only and is not sent to Gemini.
 - **Apple Health (read only, optional).** It can fill your emergency card with your blood type and the medicines you choose. Health data stays on your iPhone: it is never sent to Gemini or any other service, used for advertising, or sold. The app never writes to Health.
-- **Microphone and speech recognition (optional).** Used only when you tap the mic or Talk in the planner. Apple's speech recognizer turns your voice into text on the iPhone when the iPhone supports it; otherwise Apple's speech service does, under [Apple's privacy policy](https://www.apple.com/legal/privacy/). Recordings are not kept by Travel Copilot.
-- **Camera and photos (optional).** A photo you take or pick in the planner is read on the iPhone with Apple Vision; only the words it finds are used for planning. Travel Copilot can only see the photos you choose. The camera also scans a friend's QR code when you tap Scan; the image isn't saved or sent.
+- **Microphone and speech recognition (optional).** Used when you tap the mic or Talk, and while Live Look is open. Apple's speech recognizer turns your voice into text on the iPhone when the iPhone supports it; otherwise Apple's speech service does, under [Apple's privacy policy](https://www.apple.com/legal/privacy/). In Live Look while online, your voice is streamed to Gemini Live (see the table above). Recordings are not kept by Travel Copilot.
+- **Camera and photos (optional).** A photo you take or pick in the planner is read on the iPhone with Apple Vision; only the words it finds are used for planning. Travel Copilot can only see the photos you choose. The camera also scans a friend's QR code when you tap Scan; the image isn't saved or sent. In Live Look, the camera shows Blue what you point it at: online, about one frame a second is streamed to Gemini Live; offline, the text is read on the iPhone. Frames aren't saved.
 - **Notifications.** Trip reminders are scheduled on the iPhone. No push server is involved.
 
 ## Children

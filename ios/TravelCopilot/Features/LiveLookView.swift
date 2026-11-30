@@ -103,7 +103,7 @@ struct LiveLookView: View {
   private func modeTag(_ s: LiveLookSession) -> some View {
     let (text, bg, fg): (String, Color, Color) = s.cameraPaused ? ("CAMERA PAUSED", MTA.notice, MTA.onNotice)
       : s.mode == .live ? ("LIVE · GEMINI", MTA.accent, .white)
-      : s.mode == .onDevice ? ("ON-DEVICE · OFFLINE", MTA.onTrack, .white)
+      : s.mode == .onDevice ? (ai.connectivity.isOnline ? "ON THIS IPHONE" : "ON-DEVICE · OFFLINE", MTA.onTrack, .white)
       : ("UNAVAILABLE", MTA.obstacle, .white)
     Text(text).mta(.label).foregroundStyle(fg)
       .padding(.horizontal, 12).padding(.vertical, 6).background(bg, in: .capsule)
@@ -113,7 +113,10 @@ struct LiveLookView: View {
 
   private func bottom(_ s: LiveLookSession) -> some View {
     VStack(alignment: .leading, spacing: 14) {
-      if let n = s.notice { Text(n).mta(.body2).foregroundStyle(.white.opacity(0.8)).fixedSize(horizontal: false, vertical: true) }
+      if let n = s.notice {
+        Text(n).mta(.body2).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, 12).padding(.vertical, 8).background(.black.opacity(0.6), in: .rect(cornerRadius: 12))
+      }
       if !s.you.isEmpty { caption("You", s.you, blue: false) }
       if !s.blue.isEmpty { caption("Blue", s.blue, blue: true) }
       controls(s)
@@ -181,7 +184,7 @@ struct LiveLookView: View {
       if s.cameraTimeUp { return "Camera time's up. Keep talking: Blue still answers by voice." }
       if s.muted { return "Paused. Tap Blue to listen again." }
       return s.phase == .speaking ? "Tap Blue to interrupt. Answers are saved to the chat." : "Talk any time. Blue sees about one frame a second."
-    case .onDevice: return "Tap Blue and ask. Reads text only; Look closer works when you're back online."
+    case .onDevice: return "Tap Blue and ask. Blue reads the text in view on this iPhone."
     case .unavailable: return "Tap Blue to try again."
     }
   }

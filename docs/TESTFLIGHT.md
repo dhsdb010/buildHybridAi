@@ -34,6 +34,8 @@ The version stays 1.0. Each upload gets a new build number from the date and tim
 >
 > On-device AI needs Apple Intelligence (iPhone 15 Pro or later). On other iPhones the same features use Gemini in the cloud. The Log tab shows where every request ran.
 >
+> Live Look: in Blue's chat, the camera button at the top opens Live Look. Point the camera at a menu or sign and talk; Blue answers out loud. Online it streams voice and about one camera frame a second to Gemini Live (this is why the app asks for the camera and microphone); offline it reads the text on the iPhone. The camera pauses if a passport or ID is in view.
+>
 > Health access is optional and read-only (blood type and medications for the emergency card). Location is used only to show you on the offline map.
 
 ## What to Test (per build)
@@ -44,3 +46,4 @@ The version stays 1.0. Each upload gets a new build number from the date and tim
 > 3. Say: translate a sentence for a taxi driver or a pharmacy.
 > 4. Set up the emergency card and add it to Apple Wallet.
 > 5. Open the Log to see which requests ran on the iPhone and which in the cloud.
+> 6. Live Look: in Blue's chat tap the camera button, point at a menu, and ask out loud "Which is the cheapest?"

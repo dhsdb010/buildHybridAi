@@ -5,6 +5,8 @@ import SwiftUI
 struct FloatingAsk: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// Small screens (iPhone SE): a smaller badge, so it covers less of the card under it.
+  private var scale: CGFloat { UIScreen.main.bounds.height < 700 ? 0.76 : 1 }
 
   var body: some View {
     HStack {
@@ -16,14 +18,14 @@ struct FloatingAsk: View {
           // Angle comes from the clock, so only the rotation changes. (A repeatForever
           // animation also caught the badge's first layout and sent the ring drifting.)
           TimelineView(.animation(paused: reduceMotion)) { tl in
-            RingText(text: "NEED HELP? · ASK ANYTHING! · ", radius: 34.5)
+            RingText(text: "NEED HELP? · ASK ANYTHING! · ", radius: 34.5 * scale, size: 8 * scale)
               .foregroundStyle(MTA.accent)
               .rotationEffect(.degrees(reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 24) / 24 * 360))
           }
-          .frame(width: 84, height: 84)
-          BlueAvatar(size: 48)
+          .frame(width: 84 * scale, height: 84 * scale)
+          BlueAvatar(size: 48 * scale)
         }
-        .frame(width: 84, height: 84)
+        .frame(width: 84 * scale, height: 84 * scale)
       }
       .buttonStyle(.plain)
       .accessibilityLabel("Ask Blue")

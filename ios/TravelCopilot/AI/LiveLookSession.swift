@@ -57,7 +57,9 @@ final class LiveLookSession {
 
   func start() async {
     started = Date()
-    await camera.start()
+    if CameraFeed.hasCamera, !(await camera.start()) {
+      notice = "Blue can't see: allow the camera for Travel Copilot in Settings."
+    }
     let wanted = LiveLook.mode(online: ai.connectivity.isOnline, deviceModel: ai.deviceModelAvailable,
                                cloudConfigured: TravelCopilotApp.firebaseConfigured)
     Self.log("start: online=\(ai.connectivity.isOnline) deviceModel=\(ai.deviceModelAvailable) wanted=\(wanted)")
@@ -274,7 +276,9 @@ final class LiveLookSession {
   private func startOnDevice() {
     mode = .onDevice
     phase = .listening
-    blue = "No internet, so I'm reading what's in view on this iPhone. Tap me and ask."
+    blue = ai.connectivity.isOnline
+      ? "Live isn't available right now, so I'm reading what's in view on this iPhone. Tap me and ask."
+      : "No internet, so I'm reading what's in view on this iPhone. Tap me and ask."
   }
 
   /// Offline: tap Blue to ask (it stops listening when you pause).
@@ -416,8 +420,10 @@ final class CameraFeed: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
 
   static var hasCamera: Bool { AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) != nil }
 
-  func start() async {
-    guard Self.hasCamera, await AVCaptureDevice.requestAccess(for: .video) else { return }
+  /// Starts the camera; false when there's no camera or access was refused.
+  @discardableResult
+  func start() async -> Bool {
+    guard Self.hasCamera, await AVCaptureDevice.requestAccess(for: .video) else { return false }
     await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
       queue.async { [self] in
         if session.inputs.isEmpty, let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
@@ -436,6 +442,7 @@ final class CameraFeed: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         c.resume()
       }
     }
+    return true
   }
 
   func stop() { queue.async { [session] in if session.isRunning { session.stopRunning() } } }

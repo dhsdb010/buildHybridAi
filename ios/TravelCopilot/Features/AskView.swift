@@ -53,7 +53,7 @@ struct AskView: View {
           LazyVStack(alignment: .leading, spacing: 12) {
             stamp(messages.first?.createdAt ?? .now)
             BlueRow {
-              Text("Hi, I'm Blue 👋").mta(.subheadNormal)
+              Text("Hi, I'm Blue.").mta(.subheadNormal)
               Text("I answer from your saved bookings, right on your phone, even with no signal. What do you need?")
                 .mta(.body1)
             }
@@ -207,7 +207,7 @@ struct AskView: View {
       context.insert(ChatMessage(role: "blue", kind: "other", text: "I couldn't read any text in that file. Try a PDF or a text document."))
       return
     }
-    context.insert(ChatMessage(role: "you", kind: "text", text: "📄 " + url.lastPathComponent))
+    context.insert(ChatMessage(role: "you", kind: "text", text: "File: " + url.lastPathComponent))
     if FileReader.looksLikeBooking(text) {
       asking = true
       defer { asking = false }
