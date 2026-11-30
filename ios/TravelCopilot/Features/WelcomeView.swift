@@ -66,10 +66,9 @@ struct WelcomeView: View {
   // MARK: - 1 · Welcome (MTA lifestyle poster)
 
   private var welcome: some View {
-    ZStack {
-      MTA.accent.ignoresSafeArea()
+    poster(MTA.accent) {
       VStack(alignment: .leading, spacing: 22) {
-        BrandBadge(color: MTA.onColor)
+        BrandBadge(color: MTA.onColor, size: compact ? 88 : 132)
         Text("Your trip, even with no signal.").mta(.displayLarge).foregroundStyle(MTA.onColor)
           .fixedSize(horizontal: false, vertical: true)
         VStack(alignment: .leading, spacing: 16) {
@@ -78,16 +77,15 @@ struct WelcomeView: View {
           stage(3, "Catch up · back on Wi-Fi", "Offline drafts get polished in the cloud.")
         }
         .padding(.top, 6)
-        Spacer(minLength: 0)
+      }
+    } buttons: {
         Button { page = 3 } label: {
           Text("Set up my trip").mta(.button1).foregroundStyle(MTA.accent)
             .frame(maxWidth: .infinity, minHeight: 52).background(.white, in: .capsule)
         }
         .buttonStyle(.plain)
         Button("I'll do it later") { finish() }
-          .mta(.button2).foregroundStyle(MTA.onColor).frame(maxWidth: .infinity)
-      }
-      .mtaScreen().padding(.top, 24).padding(.bottom, 12)
+          .mta(.button2).foregroundStyle(MTA.onColor).frame(maxWidth: .infinity, minHeight: 44)
     }
     .environment(\.colorScheme, .dark)
   }
@@ -97,7 +95,7 @@ struct WelcomeView: View {
       Text("\(n)").mta(.button2).foregroundStyle(MTA.accent).frame(width: 36, height: 36).background(.white, in: .circle)
       VStack(alignment: .leading, spacing: 2) {
         Text(title).mta(.subheadNormal).foregroundStyle(MTA.onColor)
-        Text(detail).mta(.body2).foregroundStyle(MTA.onColor.opacity(0.8))
+        Text(detail).mta(.body2).foregroundStyle(MTA.onColor.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -105,15 +103,15 @@ struct WelcomeView: View {
   // MARK: - Booked yet? (plan with AI, or paste bookings)
 
   private var bookedYet: some View {
-    ZStack {
-      MTA.accent.ignoresSafeArea()
+    poster(MTA.accent) {
       VStack(alignment: .leading, spacing: 18) {
-        BrandBadge(color: MTA.onColor, size: 110)
+        BrandBadge(color: MTA.onColor, size: compact ? 80 : 110)
         Text("Have you booked your trip yet?").mta(.displayLarge).foregroundStyle(MTA.onColor)
           .fixedSize(horizontal: false, vertical: true)
         Text("If not, plan it here: where to go, where to stay, what to eat. The AI checks live places and local reviews.")
           .mta(.body1).foregroundStyle(MTA.onColor).fixedSize(horizontal: false, vertical: true)
-        Spacer(minLength: 0)
+      }
+    } buttons: {
         Button { helpMePlan() } label: {
           Text("Help me plan it").mta(.button1).foregroundStyle(MTA.accent)
             .frame(maxWidth: .infinity, minHeight: 52).background(.white, in: .capsule)
@@ -129,8 +127,6 @@ struct WelcomeView: View {
           Text("Planning needs internet. Your trip works offline later.").mta(.body2).foregroundStyle(MTA.onColor)
         }
         .frame(maxWidth: .infinity)
-      }
-      .mtaScreen().padding(.top, 24).padding(.bottom, 12)
     }
     .environment(\.colorScheme, .dark)
   }
@@ -257,29 +253,27 @@ struct WelcomeView: View {
   // MARK: - 4 · Emergency card (last page)
 
   private var emergencyIntro: some View {
-    ZStack {
-      MTA.emergency.ignoresSafeArea()
+    poster(MTA.emergency) {
       VStack(alignment: .leading, spacing: 20) {
         Image("StarOfLife").resizable().scaledToFit().padding(12).frame(width: 84, height: 84)
           .background(.white, in: .circle).accessibilityHidden(true)
         Text("One more thing: your emergency card").font(.system(size: 38, weight: .bold)).foregroundStyle(.white)
           .fixedSize(horizontal: false, vertical: true)
         Text("If you get sick or hurt abroad, show this card. Your allergies, medicines and blood type, in the local language.")
-          .mta(.body1).foregroundStyle(.white)
+          .mta(.body1).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
         VStack(alignment: .leading, spacing: 14) {
           introPoint(1, "About a minute", "Five quick questions, mostly taps")
           introPoint(2, "Health can help", "Blood type and medicines, if you allow it")
           introPoint(3, "Stays on this iPhone", "Never synced; works offline")
         }
-        Spacer(minLength: 0)
+      }
+    } buttons: {
         Button { settingUpCard = true } label: {
           Text("Set up my card").font(.system(size: 17, weight: .semibold)).foregroundStyle(MTA.emergency)
             .frame(maxWidth: .infinity, minHeight: 54).background(.white, in: .capsule)
         }
         .buttonStyle(.plain)
-        Button("Later") { finish() }.font(.system(size: 17, weight: .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity)
-      }
-      .padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 12)
+        Button("Later") { finish() }.font(.system(size: 17, weight: .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44)
     }
     .fullScreenCover(isPresented: $settingUpCard) {
       EmergencySetupView { _ in settingUpCard = false; finish() }
@@ -295,6 +289,26 @@ struct WelcomeView: View {
         Text(detail).mta(.body2).foregroundStyle(.white.opacity(0.85))
       }
     }
+  }
+
+  /// Small screens (iPhone SE): smaller badges so the poster fits.
+  @Environment(\.verticalSizeClass) private var vSize
+  private var compact: Bool { UIScreen.main.bounds.height < 700 || vSize == .compact }
+
+  /// A full-color onboarding page: the content scrolls, the buttons stay pinned at the bottom,
+  /// so nothing is cut off on an iPhone SE or with larger text.
+  private func poster<C: View, B: View>(_ color: Color, @ViewBuilder content: () -> C, @ViewBuilder buttons: () -> B) -> some View {
+    ScrollView {
+      content().frame(maxWidth: .infinity, alignment: .leading).mtaScreen().padding(.top, 24).padding(.bottom, 12)
+    }
+    .scrollIndicators(.hidden)
+    .scrollBounceBehavior(.basedOnSize)
+    .safeAreaInset(edge: .bottom) {
+      VStack(spacing: 12) { buttons() }
+        .mtaScreen().padding(.top, 10).padding(.bottom, 8)
+        .background(color)
+    }
+    .background(color.ignoresSafeArea())
   }
 
   private func finish() {

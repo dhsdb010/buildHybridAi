@@ -41,7 +41,7 @@ struct NumberBox: View {
     VStack(alignment: .leading) {
       Text(value).mta(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
       Spacer(minLength: 0)
-      Text(caption).mta(.label).lineLimit(1).minimumScaleFactor(0.7)
+      Text(caption).mta(.label).lineLimit(1).minimumScaleFactor(0.5).allowsTightening(true)
     }
     .foregroundStyle(foreground)
     .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 8)
