@@ -26,6 +26,10 @@ struct AskView: View {
   @State private var question = ""
   @State private var asking = false
   @State private var confirmClear = false
+  @State private var showLive = false
+  #if DEBUG
+    @MainActor private static var openedLiveOnLaunch = false
+  #endif
   @State private var taxiItem: VaultItem?
   @State private var translationCard: TranslationEntry?
   @FocusState private var focused: Bool
@@ -83,6 +87,13 @@ struct AskView: View {
           .accessibilityElement(children: .combine)
           .accessibilityLabel("Blue, your trip assistant")
         }
+        // Live Look: point the camera and talk (Figma 12 · 37–41).
+        ToolbarItem(placement: .topBarTrailing) {
+          Button { showLive = true } label: {
+            Label("Live", systemImage: "camera.viewfinder").labelStyle(.titleAndIcon)
+          }
+          .accessibilityLabel("Live: point the camera and talk with Blue")
+        }
         if !messages.isEmpty {
           ToolbarItem(placement: .topBarTrailing) {
             Button("New chat", systemImage: "square.and.pencil") { confirmClear = true }
@@ -127,8 +138,16 @@ struct AskView: View {
         TalkSheet(phase: $talkPhase, heard: heard, reply: spoken) { talking = false }
       }
       .fullScreenCover(item: $translationCard) { TranslationCardView(entry: $0, pack: pack) }
+      .fullScreenCover(isPresented: $showLive) { LiveLookView() }
     }
     .task {
+      #if DEBUG
+        // `-liveLook`: open Live Look straight away, once per launch (device and simulator checks).
+        if ProcessInfo.processInfo.arguments.contains("-liveLook"), !Self.openedLiveOnLaunch {
+          Self.openedLiveOnLaunch = true
+          showLive = true
+        }
+      #endif
       sayMode = request.mode == 1
       if request.autoSubmit, let q = request.text.nilIfEmpty { send(q) }
       else { question = request.text; if !request.text.isEmpty { focused = true } }

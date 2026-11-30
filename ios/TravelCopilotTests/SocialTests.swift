@@ -212,3 +212,92 @@ struct AddStopSearchTests {
     #expect(DayStops.distance(a, CLLocationCoordinate2D(latitude: 35.6595, longitude: 139.7005)) == "4.1 km")
   }
 }
+
+@Suite("Live Look") @MainActor
+struct LiveLookTests {
+  @Test func picksLiveOnlineAndThePhoneOffline() {
+    #expect(LiveLook.mode(online: true, deviceModel: true) == .live)
+    #expect(LiveLook.mode(online: true, deviceModel: false) == .live)
+    #expect(LiveLook.mode(online: false, deviceModel: true) == .onDevice)
+    if case .unavailable = LiveLook.mode(online: false, deviceModel: false) {} else { Issue.record("expected unavailable") }
+    #expect(LiveLook.mode(online: true, deviceModel: true, cloudConfigured: false) == .onDevice)
+  }
+
+  @Test func spotsIDsButNotMenus() {
+    #expect(LiveLook.looksLikeID(["PASSPORT", "REPUBLIC OF KOREA"]))
+    #expect(LiveLook.looksLikeID(["P<KORHONG<<GILDONG<<<<<<<<<<<<<<<<<<<<<<<", "M123456781KOR8001019M3001018<<<<<<<<<<<<<<02"]))
+    #expect(LiveLook.looksLikeID(["旅券 JAPAN"]))
+    #expect(LiveLook.looksLikeID(["대한민국 여권"]))
+    #expect(!LiveLook.looksLikeID(["らーめん処 一蘭", "天然とんこつラーメン ¥980", "替玉 ¥200"]))
+    #expect(!LiveLook.looksLikeID(["Platform 3", "Departures 14:20"]))
+  }
+
+  @Test func timerReadsLikeAClock() {
+    #expect(LiveLook.timeLabel(120) == "2:00")
+    #expect(LiveLook.timeLabel(75) == "1:15")
+    #expect(LiveLook.timeLabel(5) == "0:05")
+    #expect(LiveLook.timeLabel(-3) == "0:00")
+  }
+
+  @Test func offlinePromptCarriesTheTextAndQuestion() {
+    let p = LiveLook.offlinePrompt(lines: ["替玉 ¥200", "生ビール ¥600"], question: "What's cheapest?")
+    #expect(p.contains("替玉 ¥200"))
+    #expect(p.contains("Question: What's cheapest?"))
+    #expect(LiveLook.offlinePrompt(lines: [], question: "Hi").contains("(no text found)"))
+    #expect(LiveLook.instructions(city: "Japan", hotel: "Hotel Hoshizora").contains("Hotel Hoshizora"))
+  }
+
+  @Test func joinsADishWithItsPrice() {
+    let blocks: [(text: String, box: CGRect)] = [
+      ("¥120", CGRect(x: 0.7, y: 0.60, width: 0.15, height: 0.04)),
+      ("きくらげ", CGRect(x: 0.1, y: 0.605, width: 0.3, height: 0.04)),
+      ("替玉", CGRect(x: 0.1, y: 0.40, width: 0.2, height: 0.04)),
+      ("¥200", CGRect(x: 0.7, y: 0.398, width: 0.15, height: 0.04)),
+    ]
+    #expect(LiveLook.rows(blocks) == ["替玉  ¥200", "きくらげ  ¥120"])
+  }
+
+  @Test func sortsPricesForTheSmallModel() {
+    let p = LiveLook.prices(["らーめん処 一蘭", "天然とんこつラーメン  ¥980", "きくらげ  ¥120", "生ビール  ¥600", "Coffee  $3.50", "Tteokbokki 4,500원"])
+    #expect(p.map(\.item) == ["Coffee", "きくらげ", "生ビール", "天然とんこつラーメン", "Tteokbokki"])
+    #expect(p.first?.label == "$3.50")
+    let prompt = LiveLook.offlinePrompt(lines: ["生ビール  ¥600", "きくらげ  ¥120"], question: "cheapest?")
+    #expect(prompt.contains("Prices, cheapest first:\nきくらげ ¥120\n生ビール ¥600"))
+  }
+
+  @Test func boxesMapOntoAFilledScreen() {
+    // A 9:16 frame on a 9:16 screen maps straight through.
+    let r = LiveLookView.fill(CGRect(x: 0.5, y: 0.25, width: 0.25, height: 0.1), in: CGSize(width: 360, height: 640), aspect: 9.0 / 16.0)
+    #expect(abs(r.minX - 180) < 0.5 && abs(r.minY - 160) < 0.5 && abs(r.width - 90) < 0.5)
+  }
+}
+
+@Suite("Live audio")
+struct LiveAudioTests {
+  @Test func resamples48kTo16k() {
+    let one = [Float](repeating: 0.5, count: 4800)   // 0.1 s at 48 kHz
+    let data = LiveAudio.resample(one, from: 48_000)
+    #expect(data.count == 1600 * 2)                    // 0.1 s at 16 kHz, 2 bytes a sample
+    let first = data.withUnsafeBytes { $0.load(as: Int16.self) }
+    #expect(abs(Int(Int16(littleEndian: first)) - 16_383) <= 1)
+  }
+}
+
+@Suite("Live Look mic meter")
+struct LiveLookMeterTests {
+  @Test func quietRoomIsZeroAndLoudSpeechIsFull() {
+    #expect(LiveLook.meter(rms: 40) == 0)
+    #expect(LiveLook.meter(rms: 6_000) == 1)
+    #expect(LiveLook.meter(rms: 20_000) == 1)
+    let mid = LiveLook.meter(rms: 600)
+    #expect(mid > 0.4 && mid < 0.6)
+  }
+
+  @Test func rmsOfSilenceAndOfATone() {
+    #expect(LiveLook.rms(Data(count: 3200)) == 0)
+    var samples = [Int16](repeating: 0, count: 1600)
+    for i in samples.indices { samples[i] = i.isMultiple(of: 2) ? 1000 : -1000 }
+    let data = samples.withUnsafeBufferPointer { Data(buffer: $0) }
+    #expect(abs(LiveLook.rms(data) - 1000) < 0.5)
+  }
+}
