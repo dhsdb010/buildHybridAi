@@ -361,6 +361,10 @@ struct SmallTsuTests {
   @Test func smallTsuDoublesTheConsonant() {
     #expect(Romanizer.readable("watashi o hoteru ni tsure te i~tsu te kudasai") == "Watashi o hoteru ni tsurete itte kudasai")
   }
+  @Test func deFormAndNode() {
+    #expect(Romanizer.readable("isoi de i masu no de, hoteru made tsure te i~tsu te kudasai") == "Isoide imasu node, hoteru made tsurete itte kudasai")
+    #expect(Romanizer.readable("eki de ma~tsu te i masu") == "Eki de matte imasu")
+  }
 }
 
 @Suite("Log wording")
@@ -370,5 +374,17 @@ struct LogWordingTests {
     #expect(LogRow.kindName("catchUp") == "Catch-up")
     #expect(LogRow.networkName("wifi") == "Wi-Fi")
     #expect(LogRow.networkName("cellular 💸") == "Mobile data · metered")
+  }
+}
+
+@Suite("Count labels")
+struct CountLabelTests {
+  @Test func singularWhenOne() {
+    #expect(TripSummary.noun(1, "Places") == "Place")
+    #expect(TripSummary.noun(1, "Places visited") == "Place visited")
+    #expect(TripSummary.noun(1, "Expenses · $12") == "Expense · $12")
+    #expect(TripSummary.noun(2, "Places") == "Places")
+    #expect(TripSummary.noun(0, "Days") == "Days")
+    #expect(TripSummary.noun(1, "Better") == "Better")
   }
 }

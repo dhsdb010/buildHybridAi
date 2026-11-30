@@ -446,7 +446,7 @@ enum Romanizer {
     var t = s
     for (a, b) in [(" - ", "-"), (" -", "-"), ("- ", "-"),
                    ("o negai", "onegai"), ("negai shi masu", "negaishimasu"), ("shi masu", "shimasu"),
-                   ("de su", "desu"), ("ma su", "masu"), ("ma sen", "masen"), ("kudasa i", "kudasai")] {
+                   ("de su", "desu"), (" i masu", " imasu"), (" i masen", " imasen"), ("ma su", "masu"), ("ma sen", "masen"), ("kudasa i", "kudasai")] {
       t = t.replacingOccurrences(of: a, with: b)
     }
     // A small っ comes out as "~tsu" (行って → "i~tsu te"): it doubles the next consonant ("itte").
@@ -454,6 +454,10 @@ enum Romanizer {
       .replacingOccurrences(of: "~tsu", with: "")
     // te-form endings belong to the verb: "tsure te" → "tsurete", "itte kudasai" stays.
     t = t.replacingOccurrences(of: #"([a-z]) te\b"#, with: "$1te", options: .regularExpression)
+    // de-form before iru/imasu is the same: "isoi de imasu" → "isoide imasu" (a plain "eki de" stays).
+    t = t.replacingOccurrences(of: #"([a-z]) de (i|imasu|imasen|iru|kudasai)\b"#, with: "$1de $2", options: .regularExpression)
+    // ので after a polite or past ending: "imasu no de" → "imasu node".
+    t = t.replacingOccurrences(of: #"(masu|desu|ta|da) no de\b"#, with: "$1 node", options: .regularExpression)
     t = t.replacingOccurrences(of: "ou", with: "o").replacingOccurrences(of: "uu", with: "u")
     // "shinjuku ku" → "shinjuku-ku", "toukyou to" → "tokyo-to" (address suffixes)
     t = t.replacingOccurrences(of: #" (ku|to|shi|cho|machi)\b"#, with: "-$1", options: .regularExpression)

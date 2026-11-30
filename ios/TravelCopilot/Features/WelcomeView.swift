@@ -204,10 +204,10 @@ struct WelcomeView: View {
           if let error { NoticeCard(text: error) }
           if let summary {
             GridRow4 {
-              NumberBox(value: "\(summary.items)", caption: "Bookings")
-              NumberBox(value: "\(summary.phrases)", caption: "Phrases")
-              NumberBox(value: "\(summary.places)", caption: "Places")
-              NumberBox(value: "\(summary.mapAreas)", caption: "Maps", style: summary.mapAreas > 0 ? .status(.onTrack) : .status(.obstacle))
+              NumberBox(value: "\(summary.items)", caption: TripSummary.noun(summary.items, "Bookings"))
+              NumberBox(value: "\(summary.phrases)", caption: TripSummary.noun(summary.phrases, "Phrases"))
+              NumberBox(value: "\(summary.places)", caption: TripSummary.noun(summary.places, "Places"))
+              NumberBox(value: "\(summary.mapAreas)", caption: TripSummary.noun(summary.mapAreas, "Maps"), style: summary.mapAreas > 0 ? .status(.onTrack) : .status(.obstacle))
             }
             NoticeCard(text: summary.packError != nil
                        ? "Bookings are saved. The phrase & safety pack didn't finish — get it from the Prepare tab on Wi-Fi."

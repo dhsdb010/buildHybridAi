@@ -65,10 +65,10 @@ struct YourTripCard: View {
           TripRouteMap(stops: summary.route).frame(height: 140).allowsHitTesting(false)
         }
         HStack(alignment: .top, spacing: 8) {
-          stat("\(summary.places)", "Places")
-          stat("\(expenses)", "Expenses")
+          stat("\(summary.places)", TripSummary.noun(summary.places, "Places"))
+          stat("\(expenses)", TripSummary.noun(expenses, "Expenses"))
           stat("\(better)", "Better")
-          if let steps { stat(steps >= 1000 ? "\(steps / 1000)k" : "\(steps)", "Steps") } else { stat("\(summary.dayCount)", "Days") }
+          if let steps { stat(steps >= 1000 ? "\(steps / 1000)k" : "\(steps)", TripSummary.noun(steps, "Steps")) } else { stat("\(summary.dayCount)", TripSummary.noun(summary.dayCount, "Days")) }
         }
       }
       .padding(16)
@@ -219,7 +219,7 @@ struct TripSummaryView: View {
       ("\(translations.filter { $0.direction == "out" }.count)", "Phrases said"),
       ("\(improved.count)", "Drafts made better"),
       ("\(offline.count)", "Answers offline"),
-    ]
+    ].map { ($0.0, TripSummary.noun(Int($0.0) ?? 0, $0.1)) }
     return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
       ForEach(tiles, id: \.1) { v, c in
         VStack(alignment: .leading, spacing: 6) {

@@ -124,6 +124,15 @@ struct TripSummary {
     return first
   }
 
+  /// A count label that agrees with its number: (1, "Places visited") → "Place visited".
+  static func noun(_ n: Int, _ label: String) -> String {
+    guard n == 1 else { return label }
+    var words = label.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+    guard let first = words.first, first.count > 1, first.hasSuffix("s"), !first.hasSuffix("ss") else { return label }
+    words[0] = String(first.dropLast())
+    return words.joined(separator: " ")
+  }
+
   /// "EA 061 San Francisco to Tokyo" → "EA 061".
   static func flightNumber(_ text: String) -> String? {
     guard let r = text.range(of: #"^[A-Z0-9]{2} ?\d{1,4}\b"#, options: .regularExpression) else { return nil }
@@ -132,7 +141,7 @@ struct TripSummary {
 
   /// Plain text for Share summary.
   func shareText(place: String, steps: Int?) -> String {
-    var lines = ["\(place), done. \(dates)", "\(places) places"]
+    var lines = ["\(place), done. \(dates)", "\(places) \(places == 1 ? "place" : "places")"]
     for d in days {
       lines.append("")
       lines.append(d.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
