@@ -428,7 +428,7 @@ struct PackageCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        MTALabel(after ? "Where next? · trip package" : "Trip package · next trip", color: MTA.onColor)
+        MTALabel(after ? "Where next? · trip package" : "Idea for your next trip", color: MTA.onColor)
         Spacer()
         Text("\(template.days) days").mta(.label).foregroundStyle(MTA.accent)
           .padding(.horizontal, 8).padding(.vertical, 3).background(.white, in: .capsule)

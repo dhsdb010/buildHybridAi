@@ -2,22 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>CFBundleDisplayName</key>
-	<string>Travel Copilot</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
-	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
-	<key>CFBundlePackageType</key>
-	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -29,29 +13,7 @@
 			</array>
 		</dict>
 	</array>
-	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
-	<key>NSCameraUsageDescription</key>
-	<string>Lets you show Blue a menu or sign in Live Look (online, about one frame a second goes to Google Gemini), take a photo while you plan, and scan a friend's QR code.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>Fills your emergency card with your blood type and the medications you choose to share, and counts your steps for your trip summary when you ask. Read only; stays on this iPhone.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>Travel Copilot doesn't write to Health.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Shows where you are on your saved trip map, even offline (GPS needs no internet).</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Lets you speak to Blue instead of typing. In Live Look, what you say is sent to Google Gemini so Blue can answer out loud.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Turns what you say to Blue into text, on this iPhone when it can.</string>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
-	<key>UISupportedInterfaceOrientations</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-	</array>
 </dict>
 </plist>

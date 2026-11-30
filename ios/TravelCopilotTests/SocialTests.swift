@@ -331,3 +331,27 @@ struct DayShapeTests {
     #expect(DayStops.shape(day: 0, days: 1).contains("4 stops"))
   }
 }
+
+@Suite("Translation glossary")
+struct TranslationGlossaryTests {
+  @Test func medicineWordsComeFromTheCheckedTable() {
+    let g = EmergencyText.glossary(for: "At the pharmacy: I'm allergic to penicillin and peanuts", languageCode: "ja")
+    #expect(g.map(\.local) == ["ピーナッツ", "ペニシリン"])
+    #expect(EmergencyText.glossary(for: "Where is the other exit?", languageCode: "ja").isEmpty)
+    #expect(EmergencyText.glossary(for: "I take aspirin", languageCode: "fr").isEmpty)
+  }
+
+  @Test func instructionsListTheWords() {
+    let s = Prompts.translateInstructions(to: "Japanese", from: "English",
+                                          context: .init(glossary: [("Penicillin", "ペニシリン")]))
+    #expect(s.contains("Penicillin = ペニシリン"))
+  }
+}
+
+@Suite("Booking card dates")
+struct BookingDateLabelTests {
+  @Test func isoDayReadsLikeACalendar() {
+    #expect(TripTimeline.dayLabel("2026-12-10") == "Thu, Dec 10")
+    #expect(TripTimeline.dayLabel("Dec 10") == "Dec 10")
+  }
+}

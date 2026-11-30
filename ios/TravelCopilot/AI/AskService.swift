@@ -226,6 +226,9 @@ extension Prompts {
     ]
     if let hotel = context.hotel { lines.append("The traveler is staying at \(hotel).") }
     if let s = context.situation { lines.append("Situation: \(s).") }
+    if !context.glossary.isEmpty {
+      lines.append("Use exactly these words: " + context.glossary.map { "\($0.english) = \($0.local)" }.joined(separator: "; ") + ".")
+    }
     lines.append("If the text begins with a situation such as 'At the pharmacy:', use it as context and translate only the rest.")
     return lines.joined(separator: " ")
   }
@@ -236,6 +239,8 @@ extension Prompts {
 struct TranslationContext: Sendable {
   var hotel: String?
   var situation: String?
+  /// Checked words to use exactly (medicines and allergies), from the app's own table.
+  var glossary: [(english: String, local: String)] = []
 }
 
 // MARK: - Bilingual reply prompt for Flip mode (static, no AI)
@@ -414,7 +419,8 @@ extension AIService {
       direction == "out" ? "translate" : "translateReply", kind: .survive,
       prompt: Prompts.translate(text),
       instructions: Prompts.translateInstructions(
-        to: to, from: from, context: .init(hotel: hotel, situation: situation)),
+        to: to, from: from, context: .init(hotel: hotel, situation: situation,
+                                          glossary: direction == "out" ? EmergencyText.glossary(for: text, languageCode: pack?.languageCode ?? "") : [])),
       as: GeneratedTranslation.self)
     let entry = TranslationEntry(
       sourceText: text, translation: t.translation, direction: direction,

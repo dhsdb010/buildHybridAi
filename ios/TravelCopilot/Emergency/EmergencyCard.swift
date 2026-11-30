@@ -95,6 +95,20 @@ enum EmergencyText {
 
   static func labels(for language: String) -> Labels? { labels[String(language.prefix(2))] }
 
+  /// Checked local words for the allergies and conditions a sentence mentions, for the translator
+  /// to use as is ("penicillin = ペニシリン"). The small on-device model otherwise invents some
+  /// (it once wrote 青黴菌, "blue mould"). Relations (Parent, Other…) are left out.
+  static func glossary(for text: String, languageCode: String) -> [(english: String, local: String)] {
+    guard let table = fixed[String(languageCode.prefix(2))] else { return [] }
+    let lower = text.lowercased()
+    let terms = Set(commonAllergies + commonConditions)
+    return table.filter { key, _ in
+      terms.contains(key) && key.lowercased().components(separatedBy: " / ").contains { lower.contains($0) }
+    }
+    .map { (english: $0.key, local: $0.value) }
+    .sorted { $0.english < $1.english }
+  }
+
   /// The local word for an English item: fixed table first, then the card's saved translation.
   static func local(_ english: String, language: String, card: EmergencyCard) -> String? {
     let code = String(language.prefix(2))

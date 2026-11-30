@@ -72,6 +72,14 @@ enum TripTimeline {
     return dayFormatter.date(from: "\(day) \(time ?? defaultTime)")
   }
 
+  /// "2026-12-10" → "Thu, Dec 10" for booking cards; anything else is shown as written.
+  static func dayLabel(_ day: String) -> String {
+    let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    guard let d = f.date(from: String(day.prefix(10))) else { return day }
+    f.dateFormat = "EEE, MMM d"
+    return f.string(from: d)
+  }
+
   static func events(items: [VaultItem], plans: [TripPlan]) -> [TripEvent] {
     var out: [TripEvent] = []
     for item in items {

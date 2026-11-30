@@ -246,11 +246,11 @@ struct VaultCardView: View {
         Text(item.title).mta(.subheadMedium).foregroundStyle(MTA.text).lineLimit(3)
       }
       if item.kind == "hotel" {
-        if let s = item.startDate { FieldRow(label: "Check-in", value: [s, item.checkInTime].compactMap { $0 }.joined(separator: " · ")) }
-        if let e = item.endDate { FieldRow(label: "Check-out", value: [e, item.checkOutTime].compactMap { $0 }.joined(separator: " · ")) }
+        if let s = item.startDate { FieldRow(label: "Check-in", value: [TripTimeline.dayLabel(s), item.checkInTime].compactMap { $0 }.joined(separator: " · ")) }
+        if let e = item.endDate { FieldRow(label: "Check-out", value: [TripTimeline.dayLabel(e), item.checkOutTime].compactMap { $0 }.joined(separator: " · ")) }
       } else {
-        if let s = item.startDate { FieldRow(label: "Departs", value: [s, item.departureTime].compactMap { $0 }.joined(separator: " · ")) }
-        if let e = item.endDate ?? item.startDate, item.arrivalTime != nil { FieldRow(label: "Arrives", value: [e, item.arrivalTime].compactMap { $0 }.joined(separator: " · ")) }
+        if let s = item.startDate { FieldRow(label: "Departs", value: [TripTimeline.dayLabel(s), item.departureTime].compactMap { $0 }.joined(separator: " · ")) }
+        if let e = item.endDate ?? item.startDate, item.arrivalTime != nil { FieldRow(label: "Arrives", value: [TripTimeline.dayLabel(e), item.arrivalTime].compactMap { $0 }.joined(separator: " · ")) }
       }
       if let code = item.confirmationCode { FieldRow(label: "Ref", value: code) }
       if let a = item.address { FieldRow(label: "Address", value: a) }

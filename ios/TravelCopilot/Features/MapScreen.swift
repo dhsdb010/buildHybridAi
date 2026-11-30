@@ -293,7 +293,9 @@ struct MapScreen: View {
 
   private func placeRow(_ p: Place) -> some View {
     let fromHotel = hotel.flatMap { h in h === p ? nil : PlaceFacts.meters(h.latitude, h.longitude, p.latitude, p.longitude) }
+    // From you only when you're in the city (within 100 km); before the trip, from the hotel.
     let fromYou = location.location.map { PlaceFacts.meters($0.coordinate.latitude, $0.coordinate.longitude, p.latitude, p.longitude) }
+      .flatMap { $0 <= 100_000 ? $0 : nil }
     let meters = fromYou ?? fromHotel
     let taxi = (meters ?? 0) >= 1500
     return Button { selected = p.name; focus(p) } label: {
