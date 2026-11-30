@@ -161,7 +161,8 @@ struct MapScreen: View {
         .frame(width: 220)
         .padding(4)
         .glassEffect(.regular, in: .capsule)
-        .disabled(!net.isOnline)
+        // Offline the map stays on Offline; the toggle isn't greyed out, so it stays readable.
+        .allowsHitTesting(net.isOnline)
       Spacer()
       VStack(spacing: 12) {
         GlassIcon(systemName: net.isOnline ? "icloud" : "icloud.slash", color: net.isOnline ? MTA.accent : MTA.obstacle,

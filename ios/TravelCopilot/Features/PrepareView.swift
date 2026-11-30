@@ -7,6 +7,7 @@ struct PrepareView: View {
   @Environment(Connectivity.self) private var net
   @Query(sort: \VaultItem.createdAt) private var items: [VaultItem]
   @Query private var packs: [DestinationPack]
+  @Query private var maps: [MapPack]
   @State private var text = ""
   @State private var busy = false
   @State private var step: PrepareService.Step?
@@ -49,12 +50,15 @@ struct PrepareView: View {
                     value: packs.first.map { "\($0.phrases.count)" } ?? "—")
           readiness(icon: "phone", ok: packs.contains { EmergencyNumbers.numbers(for: $0.countryCode) != nil },
                     title: "Emergency numbers", value: "Bundled")
+          readiness(icon: "map", ok: !maps.isEmpty, title: "Offline map", value: maps.isEmpty ? "—" : "Saved")
           readiness(icon: "iphone", ok: ai.deviceModelAvailable, title: "On-device model",
                     value: ai.deviceModelAvailable ? "Ready" : "Off")
 
-          NoticeCard(text: net.isOnline
-                     ? "Prepare runs once in the cloud (Gemini). After that, Ask, Say and the taxi card work with no signal."
-                     : "You're offline. Prepare needs internet — connect to Wi-Fi to build your pack.")
+          if net.isOnline {
+            NoticeCard(text: "Prepare runs once in the cloud (Gemini). After that, Ask, Say and the taxi card work with no signal.", info: true)
+          } else {
+            NoticeCard(text: "You're offline. Prepare needs internet: connect to Wi-Fi to build your pack.")
+          }
           if let error { Text(error).mta(.body2).foregroundStyle(MTA.urgent) }
           if let info { Text(info).mta(.body2).foregroundStyle(MTA.text2) }
 

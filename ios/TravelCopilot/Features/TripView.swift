@@ -15,6 +15,7 @@ struct TripView: View {
     return 0
   }()
   @State private var selectedDay: Date?
+  @State private var scrolling = false
   @State private var planDay: Date?
   @State private var taxiItem: VaultItem?
   @State private var editingBudget = false
@@ -44,8 +45,9 @@ struct TripView: View {
         .mtaScreen().padding(.top, 8).padding(.bottom, 24)
       }
       .scrollIndicators(.hidden)
+      .onScrollPhaseChange { _, phase in scrolling = phase.isScrolling }
       .background(MTA.surface)
-      .safeAreaInset(edge: .bottom) { if !items.isEmpty { FloatingAsk() } }
+      .safeAreaInset(edge: .bottom) { if !items.isEmpty { FloatingAsk(hidden: scrolling) } }
       .navigationTitle("Trip")
       .navigationBarTitleDisplayMode(.inline)
       .onChange(of: router.tripMode, initial: true) { _, m in if let m { mode = m; router.tripMode = nil } }

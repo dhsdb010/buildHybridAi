@@ -73,6 +73,19 @@ final class PlanSession {
     }
   }
 
+  /// Steps that share one dot on the bar say where you are inside it ("Where · 2 of 3").
+  var barDetail: String? {
+    switch step {
+    case .brief: "Where · 1 of 3: the trip"
+    case .memories: "Where · 2 of 3: a trip you loved"
+    case .avoid: "Where · 3 of 3: what to skip"
+    case .when: "When · 1 of 3: dates and budget"
+    case .destination: "When · 2 of 3: pick a place"
+    case .days: "When · 3 of 3: the days"
+    default: nil
+    }
+  }
+
   var kind: PlanPlaceKind { seeMode == 0 ? .food : .sight }
   var key: String { "\(kind.rawValue)-\(day)" }
   var countryCode: String { idea?.countryCode.uppercased() ?? brief.country?.code ?? "" }
@@ -124,6 +137,7 @@ struct PlanView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
             PlanBar(current: s.barIndex)
+            if let d = s.barDetail { Text(d).mta(.body2).foregroundStyle(MTA.text2).frame(maxWidth: .infinity, alignment: .center) }
             PlanOnlineRow()
             if !net.isOnline {
               NoticeCard(text: "Planning needs internet to check live places and reviews. Your answers stay on this iPhone; carry on when you're back online.")
@@ -501,7 +515,7 @@ struct PlanView: View {
           }
         }
       }
-      NoticeCard(text: "Suggestions aren't bookings. Only pasted confirmations go into your Vault.")
+      NoticeCard(text: "Suggestions aren't bookings. Only pasted confirmations go into your Vault.", info: true)
       if let room {
         Toggle(isOn: $keepMine) { Text("Also add to my trip").mta(.body1).foregroundStyle(MTA.text) }
           .tint(MTA.onTrack)

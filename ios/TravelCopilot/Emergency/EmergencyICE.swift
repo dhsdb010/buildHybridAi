@@ -77,7 +77,8 @@ extension EmergencyCard {
       guard !items.isEmpty else { return [r("none", "None", loc?["none"])] }
       return items.enumerated().map { i, en in
         let l = item(en)
-        return EmergencyRow(label: "\(i + 1)", labelOther: "", value: localFirst ? (l ?? en) : en,
+        return EmergencyRow(label: items.count == 1 ? "" : "\(i + 1)", labelOther: "",  // no "1" for a single item
+                            value: localFirst ? (l ?? en) : en,
                             valueOther: l == nil ? nil : (localFirst ? en : l))
       }
     }

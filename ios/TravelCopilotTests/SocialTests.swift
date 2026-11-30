@@ -355,3 +355,20 @@ struct BookingDateLabelTests {
     #expect(TripTimeline.dayLabel("Dec 10") == "Dec 10")
   }
 }
+
+@Suite("Pronunciation line")
+struct SmallTsuTests {
+  @Test func smallTsuDoublesTheConsonant() {
+    #expect(Romanizer.readable("watashi o hoteru ni tsure te i~tsu te kudasai") == "Watashi o hoteru ni tsurete itte kudasai")
+  }
+}
+
+@Suite("Log wording")
+@MainActor
+struct LogWordingTests {
+  @Test func stageAndNetworkReadPlainly() {
+    #expect(LogRow.kindName("catchUp") == "Catch-up")
+    #expect(LogRow.networkName("wifi") == "Wi-Fi")
+    #expect(LogRow.networkName("cellular 💸") == "Mobile data · metered")
+  }
+}

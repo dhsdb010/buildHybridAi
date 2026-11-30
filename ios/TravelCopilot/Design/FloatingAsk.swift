@@ -5,6 +5,8 @@ import SwiftUI
 struct FloatingAsk: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// Hidden while the page scrolls, so it doesn't sit on top of the card you're reading.
+  var hidden = false
   /// Small screens (iPhone SE): a smaller badge, so it covers less of the card under it.
   private var scale: CGFloat { UIScreen.main.bounds.height < 700 ? 0.76 : 1 }
 
@@ -33,6 +35,10 @@ struct FloatingAsk: View {
     }
     .padding(.horizontal, MTA.margin)
     .padding(.bottom, 8)
+    .opacity(hidden ? 0 : 1)
+    .scaleEffect(hidden ? 0.8 : 1, anchor: .bottomTrailing)
+    .allowsHitTesting(!hidden)
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: hidden)
   }
 }
 

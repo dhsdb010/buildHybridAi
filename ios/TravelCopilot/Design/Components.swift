@@ -145,13 +145,25 @@ struct TripBullet: View {
 
 // MARK: - Cards
 
+/// Yellow means "watch out". Plain information (`info: true`) is neutral with an info symbol,
+/// so colour keeps meaning status.
 struct NoticeCard: View {
   let text: String
+  var info = false
   var body: some View {
-    Text(text).mta(.body2).foregroundStyle(MTA.onNotice)
+    if info {
+      Label { Text(text).mta(.body2).foregroundStyle(MTA.text) } icon: {
+        Image(systemName: "info.circle").foregroundStyle(MTA.text2)
+      }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(16)
-      .background(MTA.notice, in: .rect(cornerRadius: 12))
+      .background(MTA.raised, in: .rect(cornerRadius: 12))
+    } else {
+      Text(text).mta(.body2).foregroundStyle(MTA.onNotice)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(MTA.notice, in: .rect(cornerRadius: 12))
+    }
   }
 }
 

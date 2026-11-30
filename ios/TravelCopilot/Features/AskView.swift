@@ -66,7 +66,7 @@ struct AskView: View {
       ScrollViewReader { proxy in
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 12) {
-            stamp(messages.first?.createdAt ?? .now)
+            stamp(messages.first?.createdAt ?? AppClock.now)
             BlueRow {
               Text("Hi, I'm Blue.").mta(.subheadNormal)
               Text("I answer from your saved bookings, right on your phone, even with no signal. What do you need?")

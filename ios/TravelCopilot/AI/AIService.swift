@@ -54,7 +54,7 @@ final class AIService {
 
   private var networkLabel: String {
     guard connectivity.isOnline else { return "offline" }
-    return connectivity.interface + (connectivity.isExpensive ? " 💸" : "")
+    return connectivity.interface + (connectivity.isExpensive ? " · metered" : "")
       + (connectivity.isConstrained ? " (low data)" : "")
   }
 

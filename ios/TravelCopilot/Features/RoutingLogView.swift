@@ -146,12 +146,33 @@ extension RoutingLogView {
 struct LogRow: View {
   let entry: RoutingEntry
 
+  /// The stage in everyday words ("catchUp" → "Catch-up").
+  static func kindName(_ kind: String) -> String {
+    switch kind {
+    case "survive": "On the trip"
+    case "prepare": "Prepare"
+    case "catchUp": "Catch-up"
+    case "catchUpNow": "Catch-up (you asked)"
+    case "open": "Open question"
+    default: kind.capitalized
+    }
+  }
+
+  /// "wifi" → "Wi-Fi", "cellular" → "Mobile data"; older entries may still carry 💸.
+  static func networkName(_ n: String) -> String {
+    n.replacingOccurrences(of: "wifi", with: "Wi-Fi")
+      .replacingOccurrences(of: "cellular", with: "Mobile data")
+      .replacingOccurrences(of: "wiredEthernet", with: "Ethernet")
+      .replacingOccurrences(of: "offline", with: "Offline")
+      .replacingOccurrences(of: " 💸", with: " · metered")
+  }
+
   var body: some View {
     HStack(spacing: 14) {
       TripBullet(systemName: mark.symbol, status: mark.status, size: 32)
       VStack(alignment: .leading, spacing: 2) {
         Text(Self.names[entry.task] ?? entry.task).mta(.subheadNormal).foregroundStyle(MTA.text)
-        Text("\(entry.kind.capitalized) · \(entry.network) · \(entry.reason)").mta(.body2).foregroundStyle(MTA.text2).lineLimit(2)
+        Text("\(Self.kindName(entry.kind)) · \(Self.networkName(entry.network)) · \(entry.reason)").mta(.body2).foregroundStyle(MTA.text2).lineLimit(2)
         if entry.detail != nil { MTALabel("\(LogDetail.summary(entry)) · details", color: MTA.urgent) }
         if let note = entry.note {
           Text(note).mta(.body2).foregroundStyle(entry.outcome == "kept" ? MTA.urgent : MTA.accent).lineLimit(2)

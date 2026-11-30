@@ -15,6 +15,7 @@ struct HomeView: View {
   @Query private var savedPlaces: [Place]
   @Environment(AuthService.self) private var auth
   @State private var deckPage = 0
+  @State private var scrolling = false
   @State private var taxiItem: VaultItem?
   @State private var template: PlanTemplate?
 
@@ -29,12 +30,13 @@ struct HomeView: View {
         ScrollView {
           if items.isEmpty { emptyState } else { content(now: AppClock.now) }
         }
+        .onScrollPhaseChange { _, phase in scrolling = phase.isScrolling }
       }
       .scrollIndicators(.hidden)
       .background(MTA.surface)
       .safeAreaInset(edge: .bottom) {
         if !items.isEmpty {
-          FloatingAsk()
+          FloatingAsk(hidden: scrolling)
         }
       }
       .navigationTitle("Today")
