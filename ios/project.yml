@@ -86,9 +86,9 @@ targets:
         NSSupportsLiveActivities: true
         NSHealthShareUsageDescription: Fills your emergency card with your blood type and the medications you choose to share, and counts your steps for your trip summary when you ask. Read only; stays on this iPhone.
         NSHealthUpdateUsageDescription: Travel Copilot doesn't write to Health.
-        NSMicrophoneUsageDescription: Lets you speak to Blue instead of typing, when you tap the mic or Talk.
+        NSMicrophoneUsageDescription: Lets you speak to Blue instead of typing. In Live Look, what you say is sent to Google Gemini so Blue can answer out loud.
         NSSpeechRecognitionUsageDescription: Turns what you say to Blue into text, on this iPhone when it can.
-        NSCameraUsageDescription: Lets you take a photo to show Blue while you plan, and scan a friend's QR code to add them.
+        NSCameraUsageDescription: Lets you show Blue a menu or sign in Live Look (online, about one frame a second goes to Google Gemini), take a photo while you plan, and scan a friend's QR code.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.buildhybridai.travelcopilot
