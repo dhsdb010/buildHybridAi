@@ -262,7 +262,8 @@ struct AddStopSheet: View {
         if let picked {
           ScrollView { placeCard(picked).mtaScreen().padding(.top, 8).padding(.bottom, 24) }
             .safeAreaInset(edge: .bottom) {
-              Button("Add stop") { add() }.buttonStyle(.mtaPrimary).padding(.horizontal, MTA.margin).padding(.bottom, 8)
+              Button("Add stop") { add() }.buttonStyle(.mtaPrimary).padding(.horizontal, MTA.margin)
+                .padding(.top, 10).padding(.bottom, 8).background(MTA.surface)
             }
         } else {
           VStack(alignment: .leading, spacing: 14) {

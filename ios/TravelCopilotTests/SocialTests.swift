@@ -310,3 +310,24 @@ struct LiveLookLogTests {
     #expect(LiveLook.logNote(you: "", blue: long).count == 91)
   }
 }
+
+@Suite("Say button letter")
+@MainActor
+struct SayGlyphTests {
+  @Test func followsTheTripLanguage() {
+    #expect(AskView.sayGlyph("Japanese") == "あ")
+    #expect(AskView.sayGlyph("Korean") == "가")
+    #expect(AskView.sayGlyph("French") == "Aa")
+  }
+}
+
+@Suite("Day stops shape")
+@MainActor
+struct DayShapeTests {
+  @Test func arrivalAndDepartureDaysAreShort() {
+    #expect(DayStops.shape(day: 0, days: 5).contains("arrival"))
+    #expect(DayStops.shape(day: 4, days: 5).contains("departure"))
+    #expect(DayStops.shape(day: 2, days: 5).contains("4 stops"))
+    #expect(DayStops.shape(day: 0, days: 1).contains("4 stops"))
+  }
+}

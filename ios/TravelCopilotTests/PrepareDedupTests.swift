@@ -18,6 +18,16 @@ struct PrepareDedupTests {
       item("hotel", "Hoshizora Shinjuku", code: "hsz 48213")))
   }
 
+  @Test func roundTripLegsShareACodeButAreTwoBookings() {
+    #expect(!PrepareService.isSameBooking(
+      item("flight", "KE 024 SFO → ICN", code: "KX7Q2M", start: "2026-12-10T11:30"),
+      item("flight", "KE 023 ICN → SFO", code: "KX7Q2M", start: "2026-12-14T17:40")))
+    // The same leg pasted again is still one booking.
+    #expect(PrepareService.isSameBooking(
+      item("flight", "KE 024 SFO → ICN", code: "KX7Q2M", start: "2026-12-10T11:30"),
+      item("flight", "KE 024 SFO → ICN", code: "kx7q2m", start: "2026-12-10T11:30")))
+  }
+
   @Test func differentCodeIsDifferentBooking() {
     #expect(!PrepareService.isSameBooking(
       item("hotel", "Hotel Hoshizora Shinjuku", code: "HSZ-48213"),

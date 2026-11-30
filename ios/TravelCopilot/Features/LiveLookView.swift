@@ -124,7 +124,7 @@ struct LiveLookView: View {
         .frame(maxWidth: .infinity).fixedSize(horizontal: false, vertical: true)
     }
     .padding(.horizontal, 20).padding(.top, 40).padding(.bottom, 12)
-    .background(LinearGradient(colors: [.clear, .black.opacity(0.75), .black.opacity(0.92)], startPoint: .top, endPoint: .bottom))
+    .background(LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.82), .black.opacity(0.94)], startPoint: .top, endPoint: .bottom))
   }
 
   private func caption(_ who: String, _ text: String, blue: Bool) -> some View {

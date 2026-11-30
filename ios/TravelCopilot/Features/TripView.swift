@@ -202,7 +202,7 @@ struct TripView: View {
   }
 
   private func labelColor(_ d: Date, range: ClosedRange<Date>) -> Color {
-    switch dayState(d, range: range) { case .today: MTA.accent; case .deadline: MTA.urgent; default: MTA.text2 }
+    switch dayState(d, range: range) { case .today: MTA.accent; case .deadline: MTA.obstacle; default: MTA.text2 }
   }
 
   private func status(of item: VaultItem) -> MTAStatus {
@@ -367,7 +367,7 @@ struct MonthCard: View {
         }
       }
       HStack(spacing: 10) {
-        legend(MTA.onTrack, "done"); legend(MTA.accent, "today"); legend(MTA.border, "planned"); legend(MTA.urgent, "check-out"); legend(MTA.raised, "off")
+        legend(MTA.onTrack, "done"); legend(MTA.accent, "today"); legend(MTA.border, "planned"); legend(MTA.obstacle, "check-out"); legend(MTA.raised, "off")
       }
     }
     .padding(16)

@@ -8,13 +8,20 @@ struct SignInView: View {
   var onDone: () -> Void
   /// Shown as a gate before planning: no skip button, different headline.
   var required = false
+  /// The gate's way out ("Not now"), so a traveler without an account isn't stuck.
+  var onCancel: (() -> Void)? = nil
 
   @Environment(AuthService.self) private var auth
   @Environment(\.colorScheme) private var scheme
 
+  /// Small screens (iPhone SE): a smaller badge so the buttons fit.
+  private var compact: Bool { UIScreen.main.bounds.height < 700 }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      BrandBadge(color: MTA.accent, size: 120).padding(.top, 8)
+    // The story scrolls; the sign-in buttons stay pinned at the bottom, so they're never cut off.
+    ScrollView {
+      VStack(alignment: .leading, spacing: 16) {
+        BrandBadge(color: MTA.accent, size: compact ? 80 : 120).padding(.top, 8)
       Text(required ? "Sign in to plan with AI" : "Sign in to plan your trip")
         .mta(.displayLarge).foregroundStyle(MTA.text).fixedSize(horizontal: false, vertical: true)
       Text("Your account unlocks planning with Gemini. Your trip stays on this iPhone, and what you need on the road works offline.")
@@ -25,7 +32,19 @@ struct SignInView: View {
         perk("iphone", "Ask, translate and the taxi card work offline, no account needed")
       }
       .padding(.top, 4)
-      Spacer(minLength: 0)
+      }
+      .mtaScreen().padding(.top, 12)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .safeAreaInset(edge: .bottom) { buttons }
+    .background(MTA.surface)
+    .disabled(auth.busy)
+    .overlay { if auth.busy { ProgressView() } }
+    .onChange(of: auth.isSignedIn) { _, signedIn in if signedIn { onDone() } }
+  }
+
+  private var buttons: some View {
+    VStack(spacing: 12) {
       if let e = auth.error { Text(e).mta(.body2).foregroundStyle(MTA.urgent).fixedSize(horizontal: false, vertical: true) }
 
       Button { Task { await auth.signInWithGoogle() } } label: {
@@ -45,16 +64,16 @@ struct SignInView: View {
 
       if !required {
         Button("Continue without an account") { onDone() }
-          .mta(.button2).foregroundStyle(MTA.accent).frame(maxWidth: .infinity)
+          .mta(.button2).foregroundStyle(MTA.accent).frame(maxWidth: .infinity, minHeight: 44)
+      } else if let onCancel {
+        Button("Not now") { onCancel() }
+          .mta(.button2).foregroundStyle(MTA.accent).frame(maxWidth: .infinity, minHeight: 44)
       }
       Text("We only get your name and email. Bookings stay on this iPhone.")
         .mta(.body2).foregroundStyle(MTA.text2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
-    .mtaScreen().padding(.top, 12).padding(.bottom, 12)
+    .mtaScreen().padding(.top, 8).padding(.bottom, 8)
     .background(MTA.surface)
-    .disabled(auth.busy)
-    .overlay { if auth.busy { ProgressView() } }
-    .onChange(of: auth.isSignedIn) { _, signedIn in if signedIn { onDone() } }
   }
 
   private func perk(_ symbol: String, _ text: String) -> some View {

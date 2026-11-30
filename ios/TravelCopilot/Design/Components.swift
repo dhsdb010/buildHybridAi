@@ -101,7 +101,8 @@ struct Milestone: View {
   private var fill: Color {
     switch state {
     case .done: MTA.onTrack
-    case .deadline: MTA.urgent
+    // Check-out day needs attention, not alarm: orange. Red stays for emergencies.
+    case .deadline: MTA.obstacle
     case .off: MTA.raised
     case .header: MTA.inverse
     default: .clear

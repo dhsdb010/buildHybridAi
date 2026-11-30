@@ -78,7 +78,9 @@ struct GeneratedPhrase {
 enum Prompts {
   static let parseBookingInstructions = """
     You extract travel bookings from confirmation emails. Copy values exactly as written. \
-    Never guess a confirmation code, time or address: use an empty string when the text doesn't state it.
+    Never guess a confirmation code, time or address: use an empty string when the text doesn't state it. \
+    A round trip or a trip with connections is one flight booking per flight (outbound and return \
+    are two bookings, even with the same confirmation code).
     """
 
   static func parseBooking(_ text: String) -> String {

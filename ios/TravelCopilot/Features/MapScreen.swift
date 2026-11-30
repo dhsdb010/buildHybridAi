@@ -187,7 +187,7 @@ struct MapScreen: View {
       if dayIndex == nil && stop == nil {
       HStack(alignment: .center) {
         VStack(alignment: .leading, spacing: 2) {
-          MTALabel(offline ? "Saved map · works with no signal" : "\(cityName)\(places.count) places")
+          MTALabel(offline ? "Saved map · works with no signal" : "\(cityName)\(places.count) \(places.count == 1 ? "place" : "places")")
           Text(offline ? (packs[safe: area]?.name ?? "Offline map") : "Near you").mta(.subheadMedium).foregroundStyle(MTA.text)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

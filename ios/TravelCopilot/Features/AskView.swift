@@ -45,6 +45,21 @@ struct AskView: View {
 
   private var pack: DestinationPack? { packs.first }
   private var language: String { pack?.languageName ?? "local language" }
+  /// The Say button's letter, in the trip's script.
+  private var sayGlyph: String { Self.sayGlyph(language) }
+  static func sayGlyph(_ language: String) -> String {
+    switch language.lowercased() {
+    case let l where l.contains("japanese"): "あ"
+    case let l where l.contains("korean"): "가"
+    case let l where l.contains("chinese"): "文"
+    case let l where l.contains("thai"): "ก"
+    case let l where l.contains("arabic"): "ع"
+    case let l where l.contains("russian") || l.contains("ukrainian"): "Я"
+    case let l where l.contains("greek"): "Ω"
+    case let l where l.contains("hindi"): "अ"
+    default: "Aa"
+    }
+  }
 
   var body: some View {
     NavigationStack {
@@ -174,7 +189,7 @@ struct AskView: View {
 
   private var sayButton: some View {
     Button { withAnimation(.snappy) { sayMode.toggle() } } label: {
-      Text("あ").font(.system(size: 19, weight: .medium))
+      Text(sayGlyph).font(.system(size: 19, weight: .medium))
         .foregroundStyle(sayMode ? MTA.onColor : MTA.text)
         .frame(width: 50, height: 50)
         .background(sayMode ? MTA.accent : MTA.raised, in: .circle)
@@ -428,7 +443,7 @@ struct AskView: View {
       return m
     case let .other(meta):
       let m = ChatMessage(role: "blue", kind: "other",
-                          text: "Hi! Ask me about your bookings, your saved places, or anything about the trip. Tap あ to say something in \(language).")
+                          text: "Hi! Ask me about your bookings, your saved places, or anything about the trip. Tap \(sayGlyph) to say something in \(language).")
       m.caption = caption(meta, nil)
       return m
     case let .cloudAnswer(answer, meta):
@@ -438,7 +453,7 @@ struct AskView: View {
     case .waiting:
       // The question is kept in `note`; the catch-up pass answers it when the connection is back.
       let m = ChatMessage(role: "blue", kind: "waiting",
-                          text: "You're offline, so I'll answer this when you're back online. Meanwhile I can still answer from your bookings, show distances, or translate (あ).")
+                          text: "You're offline, so I'll answer this when you're back online. Meanwhile I can still answer from your bookings, show distances, or translate (\(sayGlyph)).")
       m.caption = "Offline · waiting for a connection"
       return m
     }

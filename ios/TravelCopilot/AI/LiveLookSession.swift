@@ -47,7 +47,7 @@ final class LiveLookSession {
 
   init(ai: AIService, city: String?, hotel: String?) {
     self.ai = ai; self.city = city; self.hotel = hotel
-    stillFrame = CameraFeed.hasCamera ? nil : LiveLookSample.menu()
+    stillFrame = CameraFeed.hasCamera ? nil : LiveLookSample.menu(korean: city?.localizedCaseInsensitiveContains("korea") == true)
     camera.still = stillFrame.flatMap { CIImage(image: $0) }
   }
 
@@ -480,6 +480,12 @@ final class LiveAudio: @unchecked Sendable {
   /// Starts with echo cancellation; if the mic delivers nothing within 2 s (some iPhones stall with
   /// voice processing on), starts again without it.
   func start(onChunk: @escaping @Sendable (Data) -> Void) throws {
+    #if targetEnvironment(simulator)
+      // The simulator's mic goes through the Mac's audio server; under load opening it times out and
+      // iOS aborts the app. Live Look in the simulator is checked with typed questions instead.
+      LiveLookSession.log("audio: simulator, mic off (ask by text)")
+      return
+    #endif
     try begin(echoCancel: true, onChunk: onChunk)
     Task.detached { [weak self] in
       try? await Task.sleep(for: .seconds(2))
@@ -593,7 +599,8 @@ final class LiveAudio: @unchecked Sendable {
 
 /// A ramen menu photo drawn in code, for the simulator (no camera) and screenshots.
 enum LiveLookSample {
-  static func menu() -> UIImage {
+  /// A noodle-shop menu in Japanese (yen), or a snack-bar menu in Korean (won) for a Korea trip.
+  static func menu(korean: Bool = false) -> UIImage {
     let size = CGSize(width: 720, height: 1280)
     return UIGraphicsImageRenderer(size: size).image { ctx in
       UIColor(red: 0.09, green: 0.08, blue: 0.08, alpha: 1).setFill()
@@ -604,8 +611,10 @@ enum LiveLookSample {
       let title: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 46, weight: .bold), .foregroundColor: UIColor.black]
       let line: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 34), .foregroundColor: UIColor.black]
       let price: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 34, weight: .bold), .foregroundColor: UIColor.black]
-      ("らーめん処 一蘭" as NSString).draw(at: CGPoint(x: 130, y: 300), withAttributes: title)
-      let items = [("天然とんこつラーメン", "¥980"), ("替玉", "¥200"), ("半熟塩ゆでたまご", "¥140"), ("きくらげ", "¥120"), ("生ビール", "¥600")]
+      ((korean ? "명동 분식" : "らーめん処 あおば") as NSString).draw(at: CGPoint(x: 130, y: 300), withAttributes: title)
+      let items = korean
+        ? [("김치찌개", "₩9,000"), ("떡볶이", "₩5,000"), ("김밥", "₩3,500"), ("순두부찌개", "₩9,500"), ("공기밥", "₩1,000")]
+        : [("天然とんこつラーメン", "¥980"), ("替玉", "¥200"), ("半熟塩ゆでたまご", "¥140"), ("きくらげ", "¥120"), ("生ビール", "¥600")]
       for (i, (a, b)) in items.enumerated() {
         let y = 420 + CGFloat(i) * 100
         (a as NSString).draw(at: CGPoint(x: 130, y: y), withAttributes: line)

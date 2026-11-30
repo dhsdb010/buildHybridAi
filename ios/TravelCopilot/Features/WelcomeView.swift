@@ -46,7 +46,7 @@ struct WelcomeView: View {
       })
     }
     .sheet(isPresented: $signInGate) {
-      SignInView(onDone: { signInGate = false; showPlan = true }, required: true)
+      SignInView(onDone: { signInGate = false; showPlan = true }, required: true, onCancel: { signInGate = false })
     }
     .task {
       #if DEBUG

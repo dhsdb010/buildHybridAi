@@ -49,7 +49,7 @@ enum DayStops {
                    near center: CLLocationCoordinate2D?, brief: PlanBrief, ai: AIService) async throws -> [DayStop] {
     let prompt = """
       Day \(day + 1) of a trip to \(city): "\(title)", around \(area).
-      Plan 4 stops from morning to evening, close together, that fit this traveler. \(brief.tasteLine)
+      \(DayStops.shape(day: day, days: brief.days)) Close together, and fit this traveler. \(brief.tasteLine)
       Use places that really exist and are easy to find on a map.
       """
     let (ideas, _) = try await ai.generate("Plan · day \(day + 1) stops", kind: .prepare, prompt: prompt,
@@ -67,6 +67,14 @@ enum DayStops {
                          longitude: hit.coordinate.longitude, cost: max(0, idea.cost)))
     }
     return out.sorted { $0.time < $1.time }
+  }
+
+  /// How full a day is: arrival day starts after landing and check-in (long flights often land
+  /// late or the next day), departure day ends by noon, the days between run morning to evening.
+  static func shape(day: Int, days: Int) -> String {
+    if days > 1 && day == 0 { return "This is arrival day: plan 2 easy stops from 17:00 into the evening, near the hotel." }
+    if days > 1 && day == days - 1 { return "This is departure day: plan 2 stops in the morning, finished by 12:00." }
+    return "Plan 4 stops from morning to evening."
   }
 
   /// A real place from Apple Maps, within 40 km of the city.

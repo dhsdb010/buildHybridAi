@@ -82,14 +82,21 @@ enum PrepareService {
   }
 
   /// Same booking: same kind, and the same confirmation code, or (without codes on both)
-  /// the same title and start date. Case, spaces and dashes don't count.
+  /// the same title and start date. Case, spaces and dashes don't count. A round trip shares one
+  /// code across both flights, so the same code with a different start date is a different leg.
   static func isSameBooking(_ a: VaultItem, _ b: VaultItem) -> Bool {
     guard a.kind == b.kind else { return false }
     func norm(_ s: String?) -> String? {
       let n = (s ?? "").lowercased().filter { $0.isLetter || $0.isNumber }
       return n.isEmpty ? nil : n
     }
-    if let ca = norm(a.confirmationCode), let cb = norm(b.confirmationCode) { return ca == cb }
+    if let ca = norm(a.confirmationCode), let cb = norm(b.confirmationCode) {
+      guard ca == cb else { return false }
+      if let sa = norm(a.startDate), let sb = norm(b.startDate), sa != sb { return false }
+      if a.kind == "flight", let ta = norm(a.title), let tb = norm(b.title), ta != tb,
+         norm(a.startDate) == nil || norm(b.startDate) == nil { return false }
+      return true
+    }
     guard let ta = norm(a.title), ta == norm(b.title) else { return false }
     return norm(a.startDate) == norm(b.startDate)
   }
