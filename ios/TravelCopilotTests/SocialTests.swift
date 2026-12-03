@@ -1,3 +1,4 @@
+import CoreLocation
 import MapKit
 import Foundation
 import Testing
@@ -386,5 +387,33 @@ struct CountLabelTests {
     #expect(TripSummary.noun(2, "Places") == "Places")
     #expect(TripSummary.noun(0, "Days") == "Days")
     #expect(TripSummary.noun(1, "Better") == "Better")
+  }
+}
+
+@Suite("Show where I am")
+struct MapLocateTests {
+  let shinjuku = MapLocate.Area(centerLat: 35.69, centerLon: 139.70, spanLat: 0.05, spanLon: 0.06)
+  let inTokyo = CLLocation(latitude: 35.692, longitude: 139.701)
+  let inOhio = CLLocation(latitude: 39.96, longitude: -83.0)
+
+  @Test func asksForPermissionFirst() {
+    #expect(MapLocate.action(status: .notDetermined, here: nil, offline: false, areas: [shinjuku]) == .askPermission)
+  }
+  @Test func deniedPointsToSettings() {
+    #expect(MapLocate.action(status: .denied, here: nil, offline: true, areas: [shinjuku]) == .openSettings)
+  }
+  @Test func allowedButNoFixWaits() {
+    #expect(MapLocate.action(status: .authorizedWhenInUse, here: nil, offline: false, areas: []) == .waiting)
+  }
+  @Test func liveMapMovesToYou() {
+    #expect(MapLocate.action(status: .authorizedWhenInUse, here: inOhio, offline: false, areas: [shinjuku]) == .live)
+  }
+  @Test func offlineInsideSavedMap() {
+    #expect(MapLocate.action(status: .authorizedWhenInUse, here: inTokyo, offline: true, areas: [shinjuku]) == .savedArea(0))
+  }
+  @Test func offlineFarFromSavedMapSaysHowFar() {
+    guard case .outsideSaved(let km) = MapLocate.action(status: .authorizedWhenInUse, here: inOhio, offline: true, areas: [shinjuku])
+    else { Issue.record("expected outsideSaved"); return }
+    #expect(km > 10_000 && km < 11_000)
   }
 }

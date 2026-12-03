@@ -32,6 +32,10 @@ struct MapScreen: View {
   @State private var stop: TripPlan?
   @State private var editing: TripPlan?
   @State private var scene: MKLookAroundScene?
+  /// Why "Show where I am" can't show you yet, under the top controls.
+  @State private var locateNote: MapLocate?
+  /// The arrow was tapped before a position or permission arrived: finish the move when it does.
+  @State private var pendingLocate = false
   @Environment(\.openURL) private var openURL
 
   private var hotel: Place? { places.first { $0.kind == "hotel" } }
@@ -41,8 +45,14 @@ struct MapScreen: View {
     ZStack(alignment: .top) {
       // The sheet's height is added to the map's safe area, so the map centers on the visible part.
       mapLayer.ignoresSafeArea()
-      controls.padding(.horizontal, MTA.margin).padding(.top, 4)
+      VStack(alignment: .trailing, spacing: 10) {
+        controls
+        if let locateNote { locateNotice(locateNote).transition(.opacity) }
+      }
+      .padding(.horizontal, MTA.margin).padding(.top, 4)
     }
+    .onChange(of: location.location == nil) { _, missing in if !missing && pendingLocate { recenter() } }
+    .onChange(of: location.status) { if pendingLocate { recenter() } }
     .safeAreaInset(edge: .bottom, spacing: 0) {
       // No chat bar here: the Blue button sits at the side, just above the sheet, and opens Blue's chat.
       VStack(spacing: 0) {
@@ -460,10 +470,62 @@ struct MapScreen: View {
 
   // MARK: - Actions
 
+  /// "Show where I am": always about the user, never a silent jump to the hotel.
   private func recenter() {
-    if offline { return }
-    if location.location != nil { camera = .userLocation(fallback: .automatic) }
-    else if let hotel { focus(hotel) } else { camera = .automatic }
+    let areas = packs.map { MapLocate.Area(centerLat: $0.centerLatitude, centerLon: $0.centerLongitude,
+                                           spanLat: $0.spanLatitude, spanLon: $0.spanLongitude) }
+    let action = MapLocate.action(status: location.status, here: location.location, offline: offline, areas: areas)
+    pendingLocate = action == .askPermission || action == .waiting
+    withAnimation(.snappy) {
+      switch action {
+      case .askPermission: location.start(); locateNote = nil
+      case .waiting: location.start(); locateNote = .waiting
+      case .openSettings: locateNote = .openSettings
+      case .live: locateNote = nil; camera = .userLocation(fallback: .automatic)
+      case .savedArea(let i): locateNote = nil; area = i
+      case .outsideSaved: locateNote = action
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func locateNotice(_ note: MapLocate) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .top, spacing: 10) {
+        Image(systemName: note == .waiting ? "location.circle" : "location.slash")
+          .foregroundStyle(note == .waiting ? MTA.accent : MTA.obstacle)
+        Text(locateText(note)).mta(.body2).foregroundStyle(MTA.text).fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        Button { withAnimation(.snappy) { locateNote = nil; pendingLocate = false } } label: {
+          Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(MTA.text2)
+        }
+        .accessibilityLabel("Close")
+      }
+      if note == .openSettings {
+        Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+          .buttonStyle(.mtaSecondary(height: 40))
+      } else if case .outsideSaved = note, net.isOnline {
+        Button("Show me on the live map") {
+          withAnimation(.snappy) { mode = 0; locateNote = nil }
+          camera = .userLocation(fallback: .automatic)
+        }
+        .buttonStyle(.mtaSecondary(height: 40))
+      }
+    }
+    .padding(14)
+    .frame(maxWidth: 360, alignment: .leading)
+    .glassEffect(.regular, in: .rect(cornerRadius: 18))
+  }
+
+  private func locateText(_ note: MapLocate) -> String {
+    switch note {
+    case .openSettings: return "Location is off for Travel Copilot. Turn it on to see where you are (GPS works with no signal)."
+    case .waiting: return "Finding where you are…"
+    case .outsideSaved(let km):
+      return "You're about \(km.formatted()) km from your saved map, so it can't show you here."
+        + (net.isOnline ? "" : " The live map needs a connection.")
+    default: return ""
+    }
   }
 
   private func locate() async {

@@ -149,6 +149,34 @@ enum MapService {
 
 // MARK: - Offline math (pure, testable)
 
+/// What "Show where I am" does. GPS works without a network, so this never depends on being online.
+enum MapLocate: Equatable {
+  case askPermission              // never asked: ask now
+  case openSettings               // denied or restricted: only Settings can turn it on
+  case waiting                    // allowed, but no position yet
+  case live                       // live map: move to the user
+  case savedArea(Int)             // offline: the user is inside this saved map
+  case outsideSaved(km: Int)      // offline: no saved map covers the user
+
+  struct Area: Equatable { let centerLat, centerLon, spanLat, spanLon: Double }
+
+  static func action(status: CLAuthorizationStatus, here: CLLocation?, offline: Bool, areas: [Area]) -> MapLocate {
+    switch status {
+    case .notDetermined: return .askPermission
+    case .denied, .restricted: return .openSettings
+    default: break
+    }
+    guard let here else { return .waiting }
+    guard offline else { return .live }
+    let lat = here.coordinate.latitude, lon = here.coordinate.longitude
+    if let i = areas.firstIndex(where: {
+      MapProjection.contains(lat: lat, lon: lon, centerLat: $0.centerLat, centerLon: $0.centerLon, spanLat: $0.spanLat, spanLon: $0.spanLon)
+    }) { return .savedArea(i) }
+    let nearest = areas.map { PlaceFacts.meters(lat, lon, $0.centerLat, $0.centerLon) }.min() ?? 0
+    return .outsideSaved(km: Int((nearest / 1000).rounded()))
+  }
+}
+
 enum MapProjection {
   /// Position of a coordinate inside a snapshot of `size` (equirectangular, fine for city-sized areas).
   static func point(lat: Double, lon: Double, centerLat: Double, centerLon: Double,
